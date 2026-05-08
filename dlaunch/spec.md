@@ -1,8 +1,7 @@
 # ÐLaunch Protocol Specification
 
-**Version:** v1.0 (Launch Draft)
+**Version:** 0.1
 **Status:** Launch Draft
-**Last Updated:** 2026-05-07
 **Chain:** Dogecoin
 **Protocol Marker:** `p: "dlaunch"`
 
@@ -557,12 +556,3 @@ Machine-readable schemas: [`schemas/`](schemas/)
 | **ÐMS** | `dms_inscription_id` links project metadata, legal disclosures, and RWA attestations |
 
 ---
-
-## 19. Changelog
-
-- **v1.0 (2026-05-07, Launch Draft)** — Full normative spec: added RFC 2119 requirements, complete field validation tables, precise bonding curve formulas (linear/exponential/sigmoid with integer arithmetic), graduation trigger definitions, launch lifecycle state machine, post-graduation token minting rules, reorg behavior, indexer requirements, and expanded security considerations.
-- **v0.1 (2026-04-25)** — Initial draft: core concepts, operations skeleton, integration overview.
-
----
-
-End of Specification
