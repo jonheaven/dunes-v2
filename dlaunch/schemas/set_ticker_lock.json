@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/jonheaven/dogenals/spec/protocols/dlaunch/schemas/set_ticker_lock.json",
+  "title": "ÐLaunch set_ticker_lock operation",
+  "description": "Reserves a ticker for a defined block duration. Requires Silver Ð𝕏 tier. Lock holder may convert to a live launch before expiry.",
+  "type": "object",
+  "required": ["p", "op", "ticker", "lock_blocks"],
+  "additionalProperties": true,
+  "properties": {
+    "p": { "const": "dlaunch" },
+    "op": { "const": "set_ticker_lock" },
+    "ticker": {
+      "type": "string",
+      "pattern": "^[A-Z0-9]{2,8}$",
+      "description": "Must pass format check and not be in active use"
+    },
+    "lock_blocks": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 52560,
+      "description": "Blocks to hold reservation (~365 days max at ~1 min/block)"
+    }
+  }
+}

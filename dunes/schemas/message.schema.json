@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "dunes/v1/message",
+  "title": "Dunes decoded protocol message",
+  "description": "Reference JSON shape for decoded Dunes OP_RETURN messages. The wire format remains varint encoded.",
+  "type": "object",
+  "required": ["p"],
+  "additionalProperties": true,
+  "properties": {
+    "p": { "const": "dunes" },
+    "etching": {
+      "type": "object",
+      "additionalProperties": true
+    },
+    "mint": {
+      "type": "string",
+      "minLength": 1
+    },
+    "edicts": {
+      "type": "array"
+    },
+    "pointer": {
+      "type": "integer"
+    },
+    "cenotaph": {
+      "type": "boolean"
+    }
+  }
+}

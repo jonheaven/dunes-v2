@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/jonheaven/dogenals/spec/protocols/dlaunch/schemas/launch.json",
+  "title": "ÐLaunch launch operation",
+  "description": "Creates a new ÐLaunch bonding curve project and locks curve parameters on-chain.",
+  "type": "object",
+  "required": ["p", "op", "ticker", "name", "max_supply", "curve_type", "curve_params", "graduation_trigger", "creator_address"],
+  "additionalProperties": true,
+  "properties": {
+    "p": { "const": "dlaunch" },
+    "op": { "const": "launch" },
+    "ticker": {
+      "type": "string",
+      "pattern": "^[A-Z0-9]{2,8}$",
+      "description": "Uppercase ticker; 2–8 chars; A–Z and 0–9 only"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "max_supply": {
+      "type": "integer",
+      "minimum": 1000,
+      "maximum": 1000000000000
+    },
+    "curve_type": {
+      "type": "string",
+      "enum": ["linear", "exponential", "sigmoid"]
+    },
+    "curve_params": {
+      "type": "object",
+      "description": "Curve-specific parameters; see spec Section 8 for per-type required fields"
+    },
+    "graduation_trigger": {
+      "type": "object",
+      "required": ["type"],
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": ["supply_threshold", "block_height", "market_cap_doge", "governance_vote"]
+        },
+        "value": { "type": "integer", "minimum": 1 },
+        "quorum_pct": { "type": "integer", "minimum": 51, "maximum": 100 }
+      }
+    },
+    "creator_address": {
+      "type": "string",
+      "minLength": 26,
+      "maxLength": 62,
+      "description": "Valid Dogecoin address (Base58Check or Bech32)"
+    },
+    "royalty_bps": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 500,
+      "default": 0
+    },
+    "description": { "type": "string", "maxLength": 512 },
+    "website": { "type": "string", "format": "uri" },
+    "social_links": { "type": "object" },
+    "reputation_gate": {
+      "type": "string",
+      "enum": ["none", "bronze", "silver", "gold", "platinum"],
+      "default": "none"
+    },
+    "dms_inscription_id": {
+      "type": "string",
+      "description": "Inscription ID of a linked ÐMS metadata record"
+    }
+  }
+}

@@ -1,0 +1,174 @@
+{
+  "version": "1.0",
+  "protocol": "dlaunch",
+  "description": "Structural conformance vectors for ÐLaunch operations. Runtime checks (Ð𝕏 tier lookup, DOGE payment verification, supply state, ticker availability, reserved-ticker rejection) are indexer responsibilities not covered here.",
+  "vectors": [
+    {
+      "id": "launch-linear-valid",
+      "description": "Valid linear curve launch with all required fields",
+      "schema": "schemas/launch.json",
+      "expect": "pass",
+      "payload": {
+        "p": "dlaunch",
+        "op": "launch",
+        "ticker": "MOON",
+        "name": "To The Moon Token",
+        "max_supply": 1000000,
+        "curve_type": "linear",
+        "curve_params": { "base_price": 1000, "slope": 10 },
+        "graduation_trigger": { "type": "supply_threshold", "value": 800000 },
+        "creator_address": "DCreatorAddressHere1234567890abcde",
+        "royalty_bps": 250,
+        "reputation_gate": "bronze"
+      }
+    },
+    {
+      "id": "launch-exponential-valid",
+      "description": "Valid exponential curve launch",
+      "schema": "schemas/launch.json",
+      "expect": "pass",
+      "payload": {
+        "p": "dlaunch",
+        "op": "launch",
+        "ticker": "CURVE",
+        "name": "Exponential Curve Token",
+        "max_supply": 500000,
+        "curve_type": "exponential",
+        "curve_params": { "base_price": 500, "growth_factor_ppm": 1001000 },
+        "graduation_trigger": { "type": "block_height", "value": 6200000 },
+        "creator_address": "DCreatorAddressHere1234567890abcde"
+      }
+    },
+    {
+      "id": "launch-sigmoid-valid",
+      "description": "Valid sigmoid curve launch with market cap trigger",
+      "schema": "schemas/launch.json",
+      "expect": "pass",
+      "payload": {
+        "p": "dlaunch",
+        "op": "launch",
+        "ticker": "SIG",
+        "name": "Sigmoid Token",
+        "max_supply": 2000000,
+        "curve_type": "sigmoid",
+        "curve_params": {
+          "min_price": 100,
+          "max_price": 100000,
+          "midpoint": 1000000,
+          "steepness_ppm": 5
+        },
+        "graduation_trigger": { "type": "market_cap_doge", "value": 1000000 },
+        "creator_address": "DCreatorAddressHere1234567890abcde"
+      }
+    },
+    {
+      "id": "launch-invalid-ticker-lowercase",
+      "description": "Invalid: ticker contains lowercase letters — fails pattern ^[A-Z0-9]{2,8}$",
+      "schema": "schemas/launch.json",
+      "expect": "fail",
+      "payload": {
+        "p": "dlaunch",
+        "op": "launch",
+        "ticker": "moon",
+        "name": "Lowercase Ticker",
+        "max_supply": 1000000,
+        "curve_type": "linear",
+        "curve_params": { "base_price": 1000, "slope": 10 },
+        "graduation_trigger": { "type": "supply_threshold", "value": 800000 },
+        "creator_address": "DCreatorAddressHere1234567890abcde"
+      }
+    },
+    {
+      "id": "launch-invalid-missing-creator",
+      "description": "Invalid: missing required creator_address field",
+      "schema": "schemas/launch.json",
+      "expect": "fail",
+      "payload": {
+        "p": "dlaunch",
+        "op": "launch",
+        "ticker": "MISS",
+        "name": "Missing Creator",
+        "max_supply": 1000000,
+        "curve_type": "linear",
+        "curve_params": { "base_price": 1000, "slope": 10 },
+        "graduation_trigger": { "type": "supply_threshold", "value": 800000 }
+      }
+    },
+    {
+      "id": "launch-invalid-royalty-too-high",
+      "description": "Invalid: royalty_bps of 1000 exceeds maximum of 500",
+      "schema": "schemas/launch.json",
+      "expect": "fail",
+      "payload": {
+        "p": "dlaunch",
+        "op": "launch",
+        "ticker": "ROYALTY",
+        "name": "High Royalty Token",
+        "max_supply": 1000000,
+        "curve_type": "linear",
+        "curve_params": { "base_price": 1000, "slope": 10 },
+        "graduation_trigger": { "type": "supply_threshold", "value": 800000 },
+        "creator_address": "DCreatorAddressHere1234567890abcde",
+        "royalty_bps": 1000
+      }
+    },
+    {
+      "id": "buy-valid",
+      "description": "Valid buy inscription — runtime: DOGE payment output must match amount_doge to creator_address",
+      "schema": "schemas/buy.json",
+      "expect": "pass",
+      "payload": {
+        "p": "dlaunch",
+        "op": "buy",
+        "ticker": "MOON",
+        "amount_doge": 50000000
+      }
+    },
+    {
+      "id": "buy-invalid-missing-amount",
+      "description": "Invalid: missing required amount_doge field",
+      "schema": "schemas/buy.json",
+      "expect": "fail",
+      "payload": {
+        "p": "dlaunch",
+        "op": "buy",
+        "ticker": "MOON"
+      }
+    },
+    {
+      "id": "graduate-valid",
+      "description": "Valid graduate inscription — runtime: ticker must be in bonding state with trigger conditions met",
+      "schema": "schemas/graduate.json",
+      "expect": "pass",
+      "payload": {
+        "p": "dlaunch",
+        "op": "graduate",
+        "ticker": "MOON"
+      }
+    },
+    {
+      "id": "set-ticker-lock-valid",
+      "description": "Valid ticker lock — runtime: ticker must not be in use; inscriber must have Silver Ð𝕏 tier",
+      "schema": "schemas/set_ticker_lock.json",
+      "expect": "pass",
+      "payload": {
+        "p": "dlaunch",
+        "op": "set_ticker_lock",
+        "ticker": "NEWTOKEN",
+        "lock_blocks": 10080
+      }
+    },
+    {
+      "id": "set-ticker-lock-invalid-too-long",
+      "description": "Invalid: lock_blocks of 100000 exceeds maximum of 52560",
+      "schema": "schemas/set_ticker_lock.json",
+      "expect": "fail",
+      "payload": {
+        "p": "dlaunch",
+        "op": "set_ticker_lock",
+        "ticker": "NEWTOKEN",
+        "lock_blocks": 100000
+      }
+    }
+  ]
+}

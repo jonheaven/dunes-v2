@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/jonheaven/dogenals/spec/protocols/dlaunch/schemas/buy.json",
+  "title": "ÐLaunch buy operation",
+  "description": "Purchases tokens during the bonding curve phase. Requires a DOGE payment output to creator_address in the inscription transaction.",
+  "type": "object",
+  "required": ["p", "op", "ticker", "amount_doge"],
+  "additionalProperties": true,
+  "properties": {
+    "p": { "const": "dlaunch" },
+    "op": { "const": "buy" },
+    "ticker": {
+      "type": "string",
+      "pattern": "^[A-Z0-9]{2,8}$",
+      "description": "Must match a launch in bonding state"
+    },
+    "amount_doge": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Amount in koinu (1 DOGE = 100,000,000 koinu). Must be >= unit_price at current supply."
+    }
+  }
+}

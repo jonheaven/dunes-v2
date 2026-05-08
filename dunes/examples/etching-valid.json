@@ -1,0 +1,16 @@
+{
+  "p": "dunes",
+  "etching": {
+    "name": "DOGEDUNE",
+    "divisibility": 0,
+    "symbol": 208,
+    "premine": "1000000"
+  },
+  "edicts": [
+    {
+      "id": "0:0",
+      "amount": "1000000",
+      "output": 1
+    }
+  ]
+}

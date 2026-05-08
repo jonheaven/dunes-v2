@@ -1,0 +1,21 @@
+{
+  "p": "dlaunch",
+  "op": "launch",
+  "ticker": "MOON",
+  "name": "To The Moon Token",
+  "max_supply": 1000000,
+  "curve_type": "linear",
+  "curve_params": {
+    "base_price": 1000,
+    "slope": 10
+  },
+  "graduation_trigger": {
+    "type": "supply_threshold",
+    "value": 800000
+  },
+  "creator_address": "DCreatorAddressHere1234567890abcdef",
+  "royalty_bps": 250,
+  "description": "A community token for the moon-bound. Linear bonding curve, graduates at 80% supply sold.",
+  "website": "https://example.com",
+  "reputation_gate": "bronze"
+}

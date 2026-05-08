@@ -1,0 +1,42 @@
+{
+  "$comment": "Dunes first-pass vectors validate decoded message shape only. Varint wire decoding, cenotaph behavior, mint terms, and UTXO allocation require protocol-level integration tests.",
+  "version": "1.0",
+  "protocol": "dunes",
+  "vectors": [
+    {
+      "id": "DUNES-001",
+      "description": "Valid decoded etching message shape",
+      "schema": "schemas/message.schema.json",
+      "expect": "pass",
+      "payload": {
+        "p": "dunes",
+        "etching": {
+          "name": "DOGEDUNE",
+          "divisibility": 0,
+          "symbol": 208,
+          "premine": "1000000"
+        },
+        "edicts": [
+          {
+            "id": "0:0",
+            "amount": "1000000",
+            "output": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "DUNES-002",
+      "description": "Reject wrong decoded marker",
+      "schema": "schemas/message.schema.json",
+      "expect": "fail",
+      "expected_reason": "invalid_const: p",
+      "payload": {
+        "p": "runes",
+        "etching": {
+          "name": "DOGEDUNE"
+        }
+      }
+    }
+  ]
+}

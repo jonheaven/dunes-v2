@@ -1,0 +1,7 @@
+{
+  "_comment": "Valid buy: spend 0.5 DOGE during MOON bonding phase. The inscription transaction must include a DOGE output of 50000000 koinu to the creator_address recorded in the MOON launch inscription.",
+  "p": "dlaunch",
+  "op": "buy",
+  "ticker": "MOON",
+  "amount_doge": 50000000
+}
