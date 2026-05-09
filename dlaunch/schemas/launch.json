@@ -7,7 +7,7 @@
   "required": ["p", "op", "ticker", "name", "max_supply", "curve_type", "curve_params", "graduation_trigger", "creator_address"],
   "additionalProperties": true,
   "properties": {
-    "p": { "const": "dlaunch" },
+    "p": { "const": "Ð:LAUNCH" },
     "op": { "const": "launch" },
     "ticker": {
       "type": "string",

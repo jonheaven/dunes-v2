@@ -7,7 +7,7 @@
   "required": ["p", "op", "ticker"],
   "additionalProperties": true,
   "properties": {
-    "p": { "const": "dlaunch" },
+    "p": { "const": "Ð:LAUNCH" },
     "op": { "const": "graduate" },
     "ticker": {
       "type": "string",

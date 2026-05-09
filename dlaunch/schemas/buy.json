@@ -7,7 +7,7 @@
   "required": ["p", "op", "ticker", "amount_doge"],
   "additionalProperties": true,
   "properties": {
-    "p": { "const": "dlaunch" },
+    "p": { "const": "Ð:LAUNCH" },
     "op": { "const": "buy" },
     "ticker": {
       "type": "string",

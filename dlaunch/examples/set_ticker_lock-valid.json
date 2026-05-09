@@ -1,6 +1,6 @@
 {
   "_comment": "Valid ticker lock: reserves NEWTOKEN for 10080 blocks (~7 days). Inscriber must have Silver Ð𝕏 tier. Lock holder may convert to a live launch before expiry by inscribing a launch with ticker NEWTOKEN.",
-  "p": "dlaunch",
+  "p": "Ð:LAUNCH",
   "op": "set_ticker_lock",
   "ticker": "NEWTOKEN",
   "lock_blocks": 10080

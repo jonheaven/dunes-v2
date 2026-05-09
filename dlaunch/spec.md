@@ -3,7 +3,7 @@
 **Version:** 0.1
 **Status:** Launch Draft
 **Chain:** Dogecoin
-**Protocol Marker:** `p: "dlaunch"`
+**Protocol Marker:** `p: "Ð:LAUNCH"`
 
 ---
 
@@ -73,7 +73,7 @@ All ÐLaunch operations MUST use the standard Dogecoin inscription envelope. Con
 
 ```json
 {
-  "p": "dlaunch",
+  "p": "Ð:LAUNCH",
   "op": "<operation>",
   "ticker": "<TICKER>",
   ...operation-specific fields...
@@ -147,7 +147,7 @@ Creates a new ÐLaunch project and locks the bonding curve parameters on-chain.
 
 ```json
 {
-  "p": "dlaunch",
+  "p": "Ð:LAUNCH",
   "op": "launch",
   "ticker": "MOON",
   "name": "To The Moon Token",
@@ -207,7 +207,7 @@ Purchases tokens during the bonding curve phase. The buyer pays DOGE; the indexe
 
 ```json
 {
-  "p": "dlaunch",
+  "p": "Ð:LAUNCH",
   "op": "buy",
   "ticker": "MOON",
   "amount_doge": 50000000

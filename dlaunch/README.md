@@ -1,6 +1,6 @@
 # ÐLaunch
 
-**Protocol Marker:** `p: "dlaunch"`  
+**Protocol Marker:** `p: "Ð:LAUNCH"`  
 **Display Name:** ÐLaunch  
 **Version:** 1.0  
 **Status:** Launch Draft

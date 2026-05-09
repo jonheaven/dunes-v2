@@ -9,7 +9,7 @@
       "schema": "schemas/launch.json",
       "expect": "pass",
       "payload": {
-        "p": "dlaunch",
+        "p": "Ð:LAUNCH",
         "op": "launch",
         "ticker": "MOON",
         "name": "To The Moon Token",
@@ -28,7 +28,7 @@
       "schema": "schemas/launch.json",
       "expect": "pass",
       "payload": {
-        "p": "dlaunch",
+        "p": "Ð:LAUNCH",
         "op": "launch",
         "ticker": "CURVE",
         "name": "Exponential Curve Token",
@@ -45,7 +45,7 @@
       "schema": "schemas/launch.json",
       "expect": "pass",
       "payload": {
-        "p": "dlaunch",
+        "p": "Ð:LAUNCH",
         "op": "launch",
         "ticker": "SIG",
         "name": "Sigmoid Token",
@@ -67,7 +67,7 @@
       "schema": "schemas/launch.json",
       "expect": "fail",
       "payload": {
-        "p": "dlaunch",
+        "p": "Ð:LAUNCH",
         "op": "launch",
         "ticker": "moon",
         "name": "Lowercase Ticker",
@@ -84,7 +84,7 @@
       "schema": "schemas/launch.json",
       "expect": "fail",
       "payload": {
-        "p": "dlaunch",
+        "p": "Ð:LAUNCH",
         "op": "launch",
         "ticker": "MISS",
         "name": "Missing Creator",
@@ -100,7 +100,7 @@
       "schema": "schemas/launch.json",
       "expect": "fail",
       "payload": {
-        "p": "dlaunch",
+        "p": "Ð:LAUNCH",
         "op": "launch",
         "ticker": "ROYALTY",
         "name": "High Royalty Token",
@@ -118,7 +118,7 @@
       "schema": "schemas/buy.json",
       "expect": "pass",
       "payload": {
-        "p": "dlaunch",
+        "p": "Ð:LAUNCH",
         "op": "buy",
         "ticker": "MOON",
         "amount_doge": 50000000
@@ -130,7 +130,7 @@
       "schema": "schemas/buy.json",
       "expect": "fail",
       "payload": {
-        "p": "dlaunch",
+        "p": "Ð:LAUNCH",
         "op": "buy",
         "ticker": "MOON"
       }
@@ -141,7 +141,7 @@
       "schema": "schemas/graduate.json",
       "expect": "pass",
       "payload": {
-        "p": "dlaunch",
+        "p": "Ð:LAUNCH",
         "op": "graduate",
         "ticker": "MOON"
       }
@@ -152,7 +152,7 @@
       "schema": "schemas/set_ticker_lock.json",
       "expect": "pass",
       "payload": {
-        "p": "dlaunch",
+        "p": "Ð:LAUNCH",
         "op": "set_ticker_lock",
         "ticker": "NEWTOKEN",
         "lock_blocks": 10080
@@ -164,7 +164,7 @@
       "schema": "schemas/set_ticker_lock.json",
       "expect": "fail",
       "payload": {
-        "p": "dlaunch",
+        "p": "Ð:LAUNCH",
         "op": "set_ticker_lock",
         "ticker": "NEWTOKEN",
         "lock_blocks": 100000

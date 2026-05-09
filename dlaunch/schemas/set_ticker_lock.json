@@ -7,7 +7,7 @@
   "required": ["p", "op", "ticker", "lock_blocks"],
   "additionalProperties": true,
   "properties": {
-    "p": { "const": "dlaunch" },
+    "p": { "const": "Ð:LAUNCH" },
     "op": { "const": "set_ticker_lock" },
     "ticker": {
       "type": "string",

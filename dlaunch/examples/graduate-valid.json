@@ -1,6 +1,6 @@
 {
   "_comment": "Valid graduation: inscribed by any address after the MOON supply_threshold trigger (800,000 tokens sold) is satisfied. First valid graduate inscription wins.",
-  "p": "dlaunch",
+  "p": "Ð:LAUNCH",
   "op": "graduate",
   "ticker": "MOON"
 }
