@@ -289,10 +289,12 @@ Triggers graduation of a launch that has met its graduation conditions. Any addr
 1. Move the launch to `graduated` state.
 2. **Credit graduated supply on the launch’s `graduation_asset.lane`**, distributed to holder addresses proportional to their bonding curve purchases:
    - **`treats`:** Ensure a ÐogeTreats deploy exists for ticker (virtual or linked). Credit Treats balances; unlock free Treats `m` only if the deploy allows it (recommended: deploy with no open free mint — supply fully from curve).
-   - **`dunes`:** Credit per Ðunes graduation rules (lane-specific).
+   - **`dunes`:** Materialize a Dune for the ticker (A–Z name only). **Default policy:** **virtual etch** at first valid `graduate` with `premine = sold_supply` and **no open mint terms**, then credit address balances to curve holders. Optional `graduation_asset.dunes_etch_txid` links a real Dunestone etch; if the name is already etched, reuse that `DuneId` and credit holders only. Virtual ids SHOULD set the high bit of `tx` (`0x8000_0000`) so explorers can distinguish DLaunch-materialized dunes. **DL-DUNES-001:** During bonding, free-market Dune balances for this ticker MUST NOT be credited from open mints of a colliding name while the project is in `bonding`.
    - **`drc-20`:** Mint inscription-lane DRC-20 balances under the same ticker (legacy).
 3. Record the final bonding curve price as the graduation price.
-4. Make the ticker available for free-market product layers (ÐMP listings where applicable; Treats transfers; Ð𝕏Ð pools).
+4. Make the ticker available for free-market product layers (ÐMP listings where applicable; Treats transfers; Ðunes transfers; Ð𝕏Ð pools).
+
+**Two-layer truth:** Bonding balances are ÐLaunch inscription state (plus DOGE payments on buy reveals). Free-market lane assets exist only after graduation materialization. See `docs/DLAUNCH_TWO_LAYER_TRUTH.md`.
 
 #### 7.3.1 Bonding-phase mint lock (Treats lane)
 
