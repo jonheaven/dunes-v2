@@ -50,6 +50,22 @@
       "maxLength": 62,
       "description": "Valid Dogecoin address (Base58Check or Bech32)"
     },
+    "graduation_asset": {
+      "type": "object",
+      "description": "Which metaprotocol receives graduated balances. Default lane is treats (ÐogeTreats / Black Doge).",
+      "properties": {
+        "lane": {
+          "type": "string",
+          "enum": ["treats", "dunes", "drc-20"],
+          "default": "treats"
+        },
+        "treats_deploy_txid": {
+          "type": ["string", "null"],
+          "pattern": "^[0-9a-fA-F]{64}$",
+          "description": "Optional linked Treats deploy txid; null = virtual deploy policy"
+        }
+      }
+    },
     "royalty_bps": {
       "type": "integer",
       "minimum": 0,

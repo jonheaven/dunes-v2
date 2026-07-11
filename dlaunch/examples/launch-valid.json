@@ -13,9 +13,12 @@
     "type": "supply_threshold",
     "value": 800000
   },
+  "graduation_asset": {
+    "lane": "treats"
+  },
   "creator_address": "DCreatorAddressHere1234567890abcdef",
   "royalty_bps": 250,
-  "description": "A community token for the moon-bound. Linear bonding curve, graduates at 80% supply sold.",
+  "description": "A community token for the moon-bound. Linear bonding curve, graduates at 80% supply sold into ÐogeTreats.",
   "website": "https://example.com",
   "reputation_gate": "bronze"
 }

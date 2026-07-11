@@ -1,55 +1,46 @@
 # ÐLaunch
 
-**Protocol Marker:** `p: "Ð:LAUNCH"`  
+**Protocol Marker:** `p: "Ð:LAUNCH"` (alias `dlaunch`)  
 **Display Name:** ÐLaunch  
-**Version:** 1.0  
+**Version:** 0.2  
 **Status:** Launch Draft
 
 ## Overview
 
-ÐLaunch is the definitive Dogecoin L1 launchpad standard that makes Solana-based "Doge cosplay" launchpads obsolete. It provides true native Dogecoin L1 functionality with permanent on-chain history, deterministic bonding curves, and seamless integration with the Dogenals ecosystem.
+ÐLaunch is the Dogenals **fair-launch machine** for Dogecoin L1: deterministic bonding curves, no premine, on-chain buy history, then graduation into a **token metaprotocol lane**.
 
-## Why ÐLaunch?
+### Treats-first (Black Doge era)
 
-**The Problem:** Solana-based launchpads like Anoncoin.it create constant cross-chain confusion. They claim Dogecoin integration but operate entirely off-chain, leading to scams, rugs, and community backlash (PizzaPups disaster).
+New launches **default** to graduating into **ÐogeTreats** (`p:"dt"`) — atomic OP_RETURN fungibles, not the old two-step inscription DRC-20 UX. That is intentional: DRC-20 memecoins on Dogecoin were sniped, hard to trade, and bad UX. ÐLaunch + Treats is the path for healthy meme and utility launches.
 
-**The Solution:** ÐLaunch brings launchpad functionality directly to Dogecoin L1 with:
-- Permanent on-chain bonding curve history
-- True L1 DOGE payments (no cross-chain bridges)
-- Ð𝕏 reputation gating (solves scam/drama issues)
-- Integration with ÐMP marketplaces
-- No cross-chain confusion ever
+Lanes (see spec §7.1.1):
 
-## Key Features
+| `graduation_asset.lane` | Asset after graduate |
+|-------------------------|----------------------|
+| **`treats`** (default) | ÐogeTreats balances |
+| `dunes` | Ðunes |
+| `drc-20` | Inscription DRC-20 (legacy / optional market) |
 
-- **Bonding Curves:** Linear, exponential, and sigmoid curves
-- **Graduation Mechanics:** Supply thresholds, time-based, or community governance
-- **Ticker Protection:** FCFS with reputation-gated exclusivity
-- **Creator Economics:** Fair revenue sharing with optional royalties
-- **Reputation Gating:** Ð𝕏 integration for anti-scam protection
+## Lifecycle
 
-## Reference Implementation
+```text
+launch  →  buy…  →  graduate  →  free market on chosen lane
+```
 
-**Drok** is the reference implementation for ÐLaunch, providing production-ready bonding curve calculations, graduation monitoring, and ecosystem integration.
+During bonding, Treats free-mint for that ticker is **locked** so the curve is the only supply path.
 
-## Quick Start
+## Flagship example
 
-1. **For Creators:** Use Drok to launch your project with a bonding curve
-2. **For Indexers:** Implement ÐLaunch validation rules
-3. **For Wallets:** Add launchpad browsing and purchasing support
+`$NOIZ` / The Black Doge — see [examples/launch-noiz-treats.json](./examples/launch-noiz-treats.json).
 
-## Specification
+## Spec
 
-See [spec.md](spec.md) for the complete normative specification.
+See [spec.md](./spec.md).
 
-## Integration
+## Indexer
 
-ÐLaunch integrates cleanly with:
-- **DogeTokens:** Post-graduation token standard
-- **ÐMP:** Marketplace listings for graduated tokens
-- **Ð𝕏:** Reputation gating and identity verification
-- **ÐMS:** Project metadata and disclosures
+dogex: implement `Ð:LAUNCH` updater + APIs; Treats CF already exists for post-grad balances.
 
-## Status
+## Product
 
-Launch draft ready for implementation. Reference implementation available in Drok.
+dogenals.com `/launch` — creator form → launch inscription + buy UI (Treats lane default).

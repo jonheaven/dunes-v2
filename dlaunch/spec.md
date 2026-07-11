@@ -1,45 +1,63 @@
 # ÐLaunch Protocol Specification
 
-**Version:** 0.1
-**Status:** Launch Draft
-**Chain:** Dogecoin
-**Protocol Marker:** `p: "Ð:LAUNCH"`
+**Version:** 0.2  
+**Status:** Launch Draft  
+**Chain:** Dogecoin  
+**Protocol Marker:** `p: "Ð:LAUNCH"` (indexers MUST also accept ASCII alias `p: "dlaunch"`)
 
 ---
 
 ## 1. Introduction
 
-ÐLaunch is the Dogenals standard for fair, native Dogecoin L1 token launches using deterministic bonding curves. It eliminates the core failure modes of ad-hoc launches: insider premines, undisclosed team allocations, graduation manipulation, and cross-chain confusion.
+ÐLaunch is the Dogenals standard for **fair, native Dogecoin L1 token launches** using deterministic bonding curves. It eliminates the core failure modes of ad-hoc launches: insider premines, undisclosed team allocations, graduation manipulation, and cross-chain “Doge cosplay” launchpads.
 
-A ÐLaunch project progresses through a bonding curve phase where every purchase is priced by a public mathematical formula inscribed at deploy time, then graduates to free-market trading as standard DogeTokens. The full lifecycle — deploy, buy, graduate — is on-chain, auditable by any independent indexer, and requires no private coordination with any platform.
+A ÐLaunch project progresses through a bonding curve phase where every purchase is priced by a public mathematical formula inscribed at deploy time, then **graduates** into free-market trading on a chosen **token metaprotocol lane** (the graduated asset). The full lifecycle — deploy, buy, graduate — is on-chain, auditable by any independent indexer, and requires no private coordination with any platform.
+
+### 1.1 Why multi-lane (Treats-first)
+
+The Dogenals era prioritizes **ÐogeTreats** (`p:"dt"` OP_RETURN fungibles — the **Black Doge** metaprotocol) for new meme and utility tokens: atomic one-step transfers, compact wire, no inscription two-step mint UX, and a clean ticker namespace after Dogenals genesis.
+
+ÐLaunch is therefore **not** “DRC-20 only.” It is the **fair-launch machine** for any supported Dogecoin fungible lane:
+
+| Lane id | Graduated asset | Default for new launches |
+| --- | --- | --- |
+| `treats` | ÐogeTreats balances (`p:"dt"`) | **Yes (MUST for v0.2)** |
+| `dunes` | Ðunes UTXO fungibles | Optional |
+| `drc-20` | Inscription DRC-20 (legacy / optional market) | Optional — not the Dogenals-era default |
+
+DRC-20 remains available for compatibility and a dedicated trading surface, but **new culture and launchpad product work targets Treats**.
 
 ÐLaunch integrates with:
 
-- **Ð𝕏** (Ðoge𝕏ID) for reputation-gated access control at each tier.
+- **ÐogeTreats** — primary graduated ledger (Black Doge / `p:"dt"`).
+- **Ðunes** — optional graduated UTXO fungibles.
+- **DogeTokens (DRC-20)** — optional legacy graduated lane.
+- **Ð𝕏** (Ðoge𝕏ID) for reputation-gated access control.
 - **ÐMP** for post-graduation secondary market trading and collection metadata.
 - **ÐMS** for project metadata, legal disclosures, and RWA attestations.
-- **DogeTokens (DRC-20)** as the token standard for graduated supply.
+- **Ð𝕏Ð / AMM** product layer for free-market liquidity after graduation.
 
 ---
 
 ## 2. Status and Scope
 
-- **Status:** Launch Draft
-- **In scope:** On-chain `launch`, `buy`, `graduate`, and `set_ticker_lock` operations; bonding curve price computation; graduation state transitions; ticker exclusivity; Ð𝕏 reputation gating; post-graduation token minting.
-- **Out of scope:** Off-chain UI/UX, custodial wallets, cross-chain bridges, secondary market trading (governed by ÐMP), post-graduation staking or governance beyond what ÐMP vote ops provide.
-- **Compatibility:** Requires a Dogecoin inscription indexer that also indexes DogeTokens (DRC-20), Ð𝕏 (for reputation gating), and ÐMP (for post-graduation trading).
+- **Status:** Launch Draft (v0.2 multi-lane graduation)
+- **In scope:** On-chain `launch`, `buy`, `graduate`, and `set_ticker_lock` operations; bonding curve price computation; graduation state transitions; ticker exclusivity; Ð𝕏 reputation gating; post-graduation minting into a declared **asset lane**.
+- **Out of scope:** Off-chain UI/UX, custodial wallets, cross-chain bridges, secondary market matching (ÐMP / AMM product), post-graduation staking or governance beyond what ÐMP vote ops provide.
+- **Compatibility:** Requires a Dogecoin inscription indexer that indexes ÐLaunch; for `lane: "treats"` also indexes ÐogeTreats; for `lane: "dunes"` indexes Ðunes; for `lane: "drc-20"` indexes inscription DRC-20; optionally Ð𝕏 (reputation gating) and ÐMP (secondary).
 
 ---
 
 ## 3. Terminology
 
 - **Launch:** A ÐLaunch project inscription created by a `launch` operation.
-- **Ticker:** A 2–8 character uppercase Latin identifier unique across ÐLaunch (FCFS).
+- **Ticker:** A 2–8 character uppercase Latin identifier unique across ÐLaunch (FCFS). When `graduation_asset.lane` is `treats`, the ticker MUST also satisfy ÐogeTreats ticker rules after normalization (1–4 alphanumeric lowercase on the Treats wire).
 - **Bonding Curve:** A deterministic price function `price(supply)` locked on-chain at deploy time.
-- **Bonding Curve Phase:** The period from launch inscription through graduation trigger, during which all purchases follow the bonding curve formula.
-- **Graduation:** The transition from bonding curve phase to free-market trading. Triggered automatically when graduation conditions inscribed in the `launch` operation are met.
+- **Bonding Curve Phase:** The period from launch inscription through graduation trigger, during which all purchases follow the bonding curve formula. **No free mint** on the graduated lane is allowed for that ticker during this phase (see §7.3.1).
+- **Graduation:** The transition from bonding curve phase to free-market trading. Triggered when graduation conditions inscribed in the `launch` operation are met.
 - **Graduation Trigger:** The on-chain condition that, when met, causes a graduation. Defined in the `launch` inscription and immutable thereafter.
-- **Graduated Supply:** The total tokens minted during the bonding curve phase, which become standard DogeTokens at graduation.
+- **Graduation asset / lane:** The metaprotocol that receives graduated balances (`treats` | `dunes` | `drc-20`).
+- **Graduated Supply:** The total tokens credited during the bonding curve phase, which become balances on the graduated lane at graduation.
 - **Creator Address:** The Dogecoin address that receives creator proceeds from the bonding curve.
 - **Indexer:** Software that parses chain data and applies the validation rules in this spec.
 - **FCFS:** First-come-first-served; determined by inscription number (lower = earlier).
@@ -82,12 +100,17 @@ All ÐLaunch operations MUST use the standard Dogecoin inscription envelope. Con
 
 Indexers MUST reject inscriptions where:
 
-- `p` is not `"dlaunch"`.
+- `p` is not `"Ð:LAUNCH"` and not the alias `"dlaunch"`.
 - `op` is not a defined operation name.
 - `ticker` is missing, empty, or fails the ticker format check (Section 6.1).
 - Required operation-specific fields are absent or of the wrong type.
 
 Unknown additional fields MUST be ignored.
+
+### 5.1 Protocol marker normalization
+
+- Canonical on-wire value: **`"Ð:LAUNCH"`**.
+- Indexers MUST accept `"dlaunch"` (ASCII) as equivalent and normalize stored marker to `"Ð:LAUNCH"`.
 
 ---
 
@@ -122,7 +145,7 @@ Creates a new ÐLaunch project and locks the bonding curve parameters on-chain.
 
 | Field | Type | Constraints |
 | --- | --- | --- |
-| `p` | string | MUST be `"dlaunch"` |
+| `p` | string | MUST be `"Ð:LAUNCH"` (or alias `"dlaunch"`) |
 | `op` | string | MUST be `"launch"` |
 | `ticker` | string | 2–8 chars; A–Z, 0–9; MUST be unique (FCFS) |
 | `name` | string | 1–64 chars |
@@ -136,6 +159,7 @@ Creates a new ÐLaunch project and locks the bonding curve parameters on-chain.
 
 | Field | Type | Default | Description |
 | --- | --- | --- | --- |
+| `graduation_asset` | object | `{ "lane": "treats" }` | Graduated metaprotocol; see §7.1.1 |
 | `royalty_bps` | integer | 0 | Post-graduation secondary royalty in basis points; MUST be 0–500 |
 | `description` | string | — | Project description; max 512 chars |
 | `website` | string | — | Project website URL |
@@ -143,28 +167,54 @@ Creates a new ÐLaunch project and locks the bonding curve parameters on-chain.
 | `reputation_gate` | string | `"none"` | Minimum Ð𝕏 tier to buy; `"none"`, `"bronze"`, `"silver"`, `"gold"`, `"platinum"` |
 | `dms_inscription_id` | string | — | Inscription ID of a linked ÐMS metadata record |
 
-**Example:**
+#### 7.1.1 `graduation_asset` (multi-lane)
+
+```json
+{
+  "lane": "treats",
+  "treats_deploy_txid": null
+}
+```
+
+| Field | Type | Rules |
+| --- | --- | --- |
+| `lane` | string | MUST be `"treats"`, `"dunes"`, or `"drc-20"`. **Default if absent: `"treats"`.** |
+| `treats_deploy_txid` | string \| null | Optional 64-hex txid of an existing ÐogeTreats deploy for this ticker. If null and `lane` is `treats`, indexers MUST **virtually deploy** Treats at graduation (or at first buy — implementation MUST document one policy and stick to it). Recommended production policy: **virtual deploy at first valid `buy`** so free `m` ops cannot race. |
+
+When `lane` is `treats`:
+
+- Ticker normalized for Treats wire MUST be lowercase alphanumeric **length 1–4**. Therefore for Treats-lane launches the ÐLaunch ticker MUST be 2–4 chars (intersection of §6.1 and Treats rules). **Tickers of length 5–8 are invalid for `lane: "treats"`.**
+- During `bonding`, indexers MUST **reject** any ÐogeTreats `op:"m"` (mint) for that ticker so the curve is the only supply path (see §7.3.1).
+- At graduation, holders receive Treats balances; free-market transfers use Treats `t` / burns `b`.
+
+When `lane` is `dunes` or `drc-20`, lane-specific deploy rules from those specs apply at graduation; indexers that do not implement a lane MUST reject `launch` inscriptions that select it.
+
+**Example (Treats-first / Black Doge era — flagship style):**
 
 ```json
 {
   "p": "Ð:LAUNCH",
   "op": "launch",
-  "ticker": "MOON",
-  "name": "To The Moon Token",
-  "max_supply": 1000000,
+  "ticker": "NOIZ",
+  "name": "The Black Doge",
+  "max_supply": 1000000000,
   "curve_type": "linear",
   "curve_params": {
     "base_price": 1000,
-    "slope": 10
+    "slope": 1
   },
   "graduation_trigger": {
     "type": "supply_threshold",
-    "value": 800000
+    "value": 800000000
+  },
+  "graduation_asset": {
+    "lane": "treats"
   },
   "creator_address": "DCreatorAddressHere1234567890abcdef",
-  "royalty_bps": 250,
-  "description": "A community token for the moon-bound.",
-  "reputation_gate": "bronze"
+  "royalty_bps": 0,
+  "description": "Flagship ÐogeTreat fair-launched via ÐLaunch bonding curve. No premine.",
+  "website": "https://dogenals.com/noiz",
+  "reputation_gate": "none"
 }
 ```
 
@@ -178,6 +228,8 @@ Creates a new ÐLaunch project and locks the bonding curve parameters on-chain.
 6. `creator_address` MUST be a valid Dogecoin address.
 7. `royalty_bps`, if present, MUST be 0–500.
 8. `reputation_gate`, if present, MUST be one of the allowed tier strings.
+9. `graduation_asset.lane`, if present, MUST be a supported lane; if absent, treat as `"treats"`.
+10. If lane is `treats`, ticker length MUST be 2–4.
 
 ### 7.2 `buy`
 
@@ -187,7 +239,7 @@ Purchases tokens during the bonding curve phase. The buyer pays DOGE; the indexe
 
 | Field | Type | Constraints |
 | --- | --- | --- |
-| `p` | string | MUST be `"dlaunch"` |
+| `p` | string | MUST be `"Ð:LAUNCH"` (or alias `"dlaunch"`) |
 | `op` | string | MUST be `"buy"` |
 | `ticker` | string | MUST match an existing launch in `bonding` state |
 | `amount_doge` | integer | Amount in koinu (1 DOGE = 100,000,000 koinu); MUST be > 0 |
@@ -222,7 +274,7 @@ Triggers graduation of a launch that has met its graduation conditions. Any addr
 
 | Field | Type | Constraints |
 | --- | --- | --- |
-| `p` | string | MUST be `"dlaunch"` |
+| `p` | string | MUST be `"Ð:LAUNCH"` (or alias `"dlaunch"`) |
 | `op` | string | MUST be `"graduate"` |
 | `ticker` | string | MUST match a launch in `bonding` state whose graduation trigger is satisfied |
 
@@ -235,9 +287,22 @@ Triggers graduation of a launch that has met its graduation conditions. Any addr
 **Effect:** On a valid `graduate` inscription, indexers MUST:
 
 1. Move the launch to `graduated` state.
-2. Mint graduated supply as DogeTokens (DRC-20 compatible) under the same ticker, distributed to holder addresses proportional to their bonding curve purchases.
+2. **Credit graduated supply on the launch’s `graduation_asset.lane`**, distributed to holder addresses proportional to their bonding curve purchases:
+   - **`treats`:** Ensure a ÐogeTreats deploy exists for ticker (virtual or linked). Credit Treats balances; unlock free Treats `m` only if the deploy allows it (recommended: deploy with no open free mint — supply fully from curve).
+   - **`dunes`:** Credit per Ðunes graduation rules (lane-specific).
+   - **`drc-20`:** Mint inscription-lane DRC-20 balances under the same ticker (legacy).
 3. Record the final bonding curve price as the graduation price.
-4. Make the ticker available for ÐMP secondary trading.
+4. Make the ticker available for free-market product layers (ÐMP listings where applicable; Treats transfers; Ð𝕏Ð pools).
+
+#### 7.3.1 Bonding-phase mint lock (Treats lane)
+
+While a launch with `graduation_asset.lane == "treats"` is in `bonding`:
+
+| Rule | Requirement |
+| --- | --- |
+| `DL-TREATS-001` | Indexers MUST ignore or invalidate ÐogeTreats `op:"m"` for that ticker. |
+| `DL-TREATS-002` | Indexers MUST ignore or invalidate a second Treats `op:"d"` that would re-deploy the ticker if a virtual deploy already exists. |
+| `DL-TREATS-003` | After `graduated`, Treats transfers (`t`) and burns (`b`) MUST work; free mint (`m`) remains subject to Treats deploy `l` / remaining supply. Recommended genesis: no free mint remaining after graduation (all supply already assigned to curve buyers). |
 
 ### 7.4 `set_ticker_lock`
 
@@ -247,7 +312,7 @@ Reserves a ticker for a defined duration without launching, preventing squatting
 
 | Field | Type | Constraints |
 | --- | --- | --- |
-| `p` | string | MUST be `"dlaunch"` |
+| `p` | string | MUST be `"Ð:LAUNCH"` (or alias `"dlaunch"`) |
 | `op` | string | MUST be `"set_ticker_lock"` |
 | `ticker` | string | MUST pass format check; MUST NOT be in active use |
 | `lock_blocks` | integer | Number of blocks to hold the reservation; MUST be 1–52,560 (~365 days at ~1 min/block) |
