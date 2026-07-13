@@ -79,6 +79,20 @@
       "description": "LEB128 smoke: 128 encodes as 80 01 (not big-endian 80 00)",
       "expect": "pass",
       "leb128": { "value": 128, "hex": "8001" }
+    },
+    {
+      "id": "DUNES-V2-001",
+      "description": "Ðunes v2 empty prefix — Give her the Ð",
+      "expect": "pass",
+      "wire_prefix_hex": "6a01d00102",
+      "notes": "OP_RETURN push(0xD0) push(0x02)"
+    },
+    {
+      "id": "DUNES-V2-002",
+      "description": "v1 OP_13 prefix (legacy archive)",
+      "expect": "pass",
+      "wire_prefix_hex": "6a5d",
+      "notes": "Ignored when DOGEX_DUNES_V2_ONLY=1"
     }
   ]
 }
