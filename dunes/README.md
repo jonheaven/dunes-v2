@@ -1,14 +1,10 @@
-# Dunes — UTXO-Native Fungible Token Standard
+# Ðunes — UTXO-Native Fungible Token Standard (Hero)
 
-**Type:** Fungible Token Standard | **Storage:** OP_RETURN (UTXO model) | **Inspired by:** Bitcoin Runes
+**Status:** **Primary Era 2 fungible standard** | **Type:** Fungible Token Standard | **Storage:** OP_RETURN (UTXO model) | **Inspired by:** Bitcoin Runes
 
-Dunes is a UTXO-native fungible token protocol for Dogecoin, modeled after Bitcoin's Runes protocol. Unlike inscription-based standards (DRC-20) that track balances in an indexer's database, Dunes binds token balances directly to Dogecoin UTXOs, making token ownership intrinsic to the UTXO itself.
+Ðunes is the **hero fungible protocol** for Dogenals Era 2. Balances live on UTXOs — transfers are normal Dogecoin spends with allocation rules, not two-step inscription transfers.
 
----
-
-## Position in the Dogenals Ecosystem
-
-Dunes is one of the token standards under the [Dogenals umbrella](../../README.md). It represents the most "native" approach to fungible tokens on Dogecoin — rather than layering an off-chain balance sheet on top of the chain (as DRC-20 does), Dunes makes token balances a first-class property of UTXOs.
+> **Dogenals forever. Doginals / classic DRC-20 are history** — migrate via wallets + ÐLaunch graduation. See [CORE_SUITE.md](../../docs/CORE_SUITE.md).
 
 ---
 
