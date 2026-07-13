@@ -6,25 +6,7 @@
 
 > **Dogenals forever. Doginals / classic DRC-20 are history** — migrate via wallets + ÐLaunch graduation. See [CORE_SUITE.md](../../docs/CORE_SUITE.md).
 
-**v2 is live as draft:** [V2.md](V2.md) — magic **0xÐ (0xD0)**, versioning, agents, native pool primitives. 0xÐ is fucking cool.
-
----
-
-## Core Concept: Tokens Bound to UTXOs
-
-In DRC-20 and Universal DRC-20, token balances are tracked in a separate indexer database. The Dogecoin blockchain only stores the operation JSON — the indexer computes who has what balance.
-
-In Dunes, **token balances live in UTXOs**. Spending a UTXO that holds Dunes tokens transfers those tokens as part of the transaction. The protocol message (in OP_RETURN) specifies how tokens are allocated across outputs.
-
-This has significant implications:
-
-| Aspect | DRC-20 (Classic) | Dunes |
-| --- | --- | --- |
-| Balance location | Indexer database | UTXOs |
-| Transfer mechanism | Two-step inscription send | UTXO spend with allocation rules |
-| Accidental loss risk | High (transfer inscription can be burned) | Lower (tokens follow UTXOs) |
-| Dust creation | UTXO created per inscription | Token UTXO amounts controllable |
-| Protocol message | Full JSON per op | Compact encoded integer fields |
+**v2 draft:** [V2.md](V2.md) — magic **0xÐ (0xD0)**, versioning, agents, native pool primitives. **0xÐ is fucking cool.**
 
 ---
 
@@ -32,12 +14,15 @@ This has significant implications:
 
 | Field | Value |
 | --- | --- |
-| Protocol marker (v1) | `0x44` ("D") |
-| Protocol marker (v2) | **`0xD0` (Ð)** + version |
-| Storage method | OP_RETURN output with integer-encoded fields |
-| Operations | Etch (deploy), Mint, Edict (transfer) + v2 agents/pools |
+| **v1 magic** (production / wonky parity) | `OP_RETURN` + `OP_PUSHNUM_13` (`0x5d`) + LEB128 payload — [spec.md](spec.md) |
+| **v2 magic** (Dogenals-native upgrade) | `OP_RETURN` + push **`0xD0`** + version `0x02` + LEB128 payload — [V2.md](V2.md) |
+| Storage method | OP_RETURN payload, LEB128 tags |
+| Operations | Etch, Mint, Edict · v2: agents, pools, burn-to-mint, soul, parent |
 | Balance model | UTXO-native |
-| Known implementations | Open-Dunes, dogex, and compatible indexers |
+| Flagships | [FLAGSHIP_ETCHES.md](FLAGSHIP_ETCHES.md) · [docs/ETCH_READY.md](../../../docs/ETCH_READY.md) |
+| Known implementations | **dogex**, **dojak** `dunestone.ts`, wonky-dogeord / dog (v1) |
+
+> **Note:** Archaeology claiming magic `0x44` (`"D"`) is **non-conforming**. Live v1 is **OP_13** (Bitcoin Runes wire parity).
 
 ---
 
@@ -45,33 +30,15 @@ This has significant implications:
 
 ### Etch (Deploy)
 
-Creates ("etches") a new Dune with a name, supply, and divisibility.
-
-Key parameters:
-- **Name:** The Dune's identifier (uses a base-26 encoding, not arbitrary strings)
-- **Symbol:** A Unicode code point for the token symbol
-- **Divisibility:** How many decimal places (0–38)
-- **Supply cap:** Maximum number of Dune units
-- **Mint terms:** Optional open mint parameters
+Creates a new Ðune with name, supply, divisibility, optional open mint.
 
 ### Mint
 
-Claims a portion of the Dune's mint allowance. Subject to the mint terms defined at etch time.
+Claims units from open mint terms.
 
 ### Edict (Transfer)
 
-Allocates Dune balances across transaction outputs. An edict specifies which output receives how many units of which Dune.
-
----
-
-## Comparison with Bitcoin Runes
-
-Dunes is directly inspired by Casey Rodarmor's Runes protocol on Bitcoin. The core concepts (UTXO binding, edicts, etching) are the same. Differences are primarily in:
-
-- Protocol encoding (Dunes adapts for Dogecoin's OP_RETURN limit and transaction structure)
-- Naming conventions and activation rules
-- Dogecoin-specific parameters (block times, fee model)
-- **v2**: Magic 0xÐ, agents, native pools, Dogecoin superpowers
+Allocates balances across outputs. Malformed Dunestones are **cenotaphs** (burn).
 
 ---
 
@@ -79,16 +46,18 @@ Dunes is directly inspired by Casey Rodarmor's Runes protocol on Bitcoin. The co
 
 | Document | Description |
 | --- | --- |
-| [spec.md](spec.md) | Full technical specification (v1 + base) |
-| **[V2.md](V2.md)** | **Ðunes v2 draft** — 0xÐ magic, versioning, agents, pools |
+| [spec.md](spec.md) | v1 wire format (OP_13 + LEB128) — production |
+| **[V2.md](V2.md)** | **Ðunes v2** — 0xÐ, version, agents, pools |
+| [FLAGSHIP_ETCHES.md](FLAGSHIP_ETCHES.md) | Dual flagship etch params (0xÐ) |
+| [vectors/conformance.json](vectors/conformance.json) | Test vectors |
 
 ---
 
 ## Further Reading
 
-- [Bitcoin Runes Specification](https://docs.ordinals.com/runes.html) — The protocol Dunes is based on
-- [../../comparisons/dogenals-protocols-comparison.md](../../comparisons/dogenals-protocols-comparison.md) — All Dogenals protocols compared
+- [Bitcoin Runes](https://docs.ordinals.com/runes.html)
+- [CORE_SUITE.md](../../docs/CORE_SUITE.md)
 
 ---
 
-*Dunes is a sub-protocol of the [Dogenals](../../README.md) ecosystem. 0xÐ forever.*
+*0xÐ forever. Much standards. Very Doge.*

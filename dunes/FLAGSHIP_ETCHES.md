@@ -1,46 +1,72 @@
-# Flagship Ðunes Etch Parameters (v2 / 0xÐ)
+# Flagship Ðunes etch parameters (v2 / 0xÐ)
 
-Use these for the first two hero Dunes. Both use **magic 0xD0** so they are pure Ðunes v2 from day one.
+**Locked canon** — matches Dojak presets + [docs/ETCH_READY.md](../../../docs/ETCH_READY.md).  
+Do **not** invent alternate premine/supply at etch time.
 
-## 1. DOGENALS•OVER•DOGINALS (Manifesto / Standards Culture)
+Both flagships SHOULD use **magic 0xD0** + **version 0x02**.
 
-- **Name**: `DOGENALS•OVER•DOGINALS`
-- **Spacers**: after DOGENALS and OVER
-- **Magic**: 0xD0
-- **Version**: 0x02
-- **Symbol**: Ð or 🐕 (Unicode)
-- **Divisibility**: 8
-- **Premine**: 8% (treasury + governance + early community)
-- **Total Supply**: 420,690,000
-- **Mint Terms**: Open mint with fair limit, or graduate via ÐLaunch
-- **Purpose**: Cultural flagship. Standards manifesto. “Dogenals forever.”
+---
 
-## 2. THE•BLACK•DOGE (Liquidity + Come-Home Hero)
+## 1. DOGENALS•OVER•DOGINALS (manifesto)
 
-- **Name**: `THE•BLACK•DOGE`
-- **Spacers**: after THE and BLACK
-- **Magic**: 0xD0
-- **Version**: 0x02
-- **Symbol**: 🖤
-- **Divisibility**: 8
-- **Premine**: 25% (pool seed + come-home rewards + treasury)
-- **Total Supply**: 1,000,000,000 (or 69,420,000 if we want tighter meme — decide at etch)
-- **Mint Terms**: Controlled open or fair launch
-- **First Pool**: DOGE / THE•BLACK•DOGE (constant-product via ÐSwap Core + v2 pool primitives)
-- **Purpose**: Liquidity magnet. Come-home rewards. The black dog that pulls capital home.
+| Field | Value |
+| --- | --- |
+| Spaced name | `DOGENALS•OVER•DOGINALS` |
+| Letters | `DOGENALSOVERDOGINALS` |
+| Spacers | bits **7** and **11** |
+| Magic | **0xD0** |
+| Version | **0x02** |
+| Symbol | `Ð` |
+| Divisibility | **0** |
+| Premine | **10_000_000** (1%) |
+| Mint amount | **1_000** |
+| Mint cap | **990_000** |
+| Max supply | **1_000_000_000** |
+| Turbo | false |
+| Purpose | Standards culture — “Dogenals forever” |
 
-## Etch Order Recommendation
-1. Etch DOGENALS•OVER•DOGINALS first (culture signal).
-2. Immediately etch THE•BLACK•DOGE.
-3. Seed the DOGE / THE•BLACK•DOGE pool with premine.
-4. Soft-open /come-home Phase 1.
+---
 
-## Dojak Presets
-Already present in wallet — update them to use 0xD0 magic and these parameters.
+## 2. THE•BLACK•DOGE (liquidity + come-home)
 
-## Notes
-- Use the new V2.md encoding.
-- After etch, update dogenals.com landings and CORE_SUITE if needed.
-- Announce with “0xÐ is fucking cool” energy.
+| Field | Value |
+| --- | --- |
+| Spaced name | `THE•BLACK•DOGE` |
+| Letters | `THEBLACKDOGE` |
+| Spacers | **132** (bits 2 + 7) |
+| Name u128 | `74563888408895942` |
+| Magic | **0xD0** |
+| Version | **0x02** |
+| Symbol | `🐕` |
+| Divisibility | **0** |
+| Premine | **50_000_000** (5% — LP + come-home) |
+| Mint amount | **1_000** |
+| Mint cap | **950_000** |
+| Max supply | **1_000_000_000** |
+| Turbo | false |
+| First pool | DOGE / THE•BLACK•DOGE |
+| Purpose | Liquidity magnet + come-home rewards |
 
-0xÐ forever. 🐕🖤
+---
+
+## Etch order
+
+1. DOGENALS•OVER•DOGINALS  
+2. THE•BLACK•DOGE  
+3. Seed DOGE / THE•BLACK•DOGE pool  
+4. Soft-open `/come-home` Phase 1  
+
+## Dojak
+
+Deploy presets load supply/mint terms; encoding SHOULD prefer **v2 0xD0** for new etches once wallet ships the flag.
+
+## dogex
+
+Index both OP_13 (v1) and 0xD0 (v2). Query:
+
+```text
+GET /api/dunes/dune/DOGENALSOVERDOGINALS
+GET /api/dunes/dune/THEBLACKDOGE
+```
+
+**0xÐ forever.**

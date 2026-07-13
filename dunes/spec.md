@@ -14,11 +14,17 @@ This specification is a working draft aligned with the Dogecoin implementation o
 
 ## 2. Protocol Identification
 
-A Dunes protocol message (called a **Dunestone**) is an `OP_RETURN` output whose first push is the single byte `0x44` (`b"D"`). This is the Dunes magic number.
+A Dunes protocol message (called a **Dunestone**) is an `OP_RETURN` output whose **second opcode** is `OP_PUSHNUM_13` (`0x5d`). This matches Bitcoin Runes / wonky-dogeord / **dogex** / **dojak** production wire format.
 
-Indexers MUST scan all transaction outputs for the magic byte pattern. The **first** output matching `OP_RETURN <push: 0x44> ...` in a transaction is the Dunestone. Any subsequent matching outputs in the same transaction are ignored.
+> **Normative implementations:** `dogex/src/dunes.rs` (`Dunestone::decipher`), `dojak` `packages/dojakweb/src/lib/dunestone.ts`. Do **not** invent alternate magics (`0x44` / `"D"`) — that is non-conforming archaeology.
 
-Transactions with no matching output MUST be ignored by the Dunes indexer.
+Indexers MUST scan transaction outputs for:
+
+```
+OP_RETURN (0x6a)  OP_PUSHNUM_13 (0x5d)  [push payload…]
+```
+
+The **first** such output is the Dunestone. Subsequent matching outputs in the same transaction are ignored. Transactions with no matching output MUST be ignored by the Dunes indexer.
 
 ---
 
@@ -26,136 +32,115 @@ Transactions with no matching output MUST be ignored by the Dunes indexer.
 
 ### 3.1 Script Structure
 
-A Dunestone is encoded as an OP_RETURN script:
-
 ```
-OP_RETURN  (0x6A)
-<push 0x44>          ← magic byte "D" — identifies this as a Dunestone
-<push payload_0>     ← payload chunk 0
-<push payload_1>     ← payload chunk 1 (if payload > 520 bytes)
-...
+OP_RETURN       (0x6A)
+OP_PUSHNUM_13   (0x5D)   ← magic — identifies this as a Dunestone
+<push payload>           ← LEB128-encoded tag/value stream (may be empty)
 ```
 
-The payload is the concatenation of all push data following the magic byte. Each push can be up to 520 bytes (MAX_SCRIPT_ELEMENT_SIZE). Pushes are concatenated in order to form the full payload byte stream.
+Dogecoin `OP_RETURN` size limits apply (≈83 bytes typical). Wallets MUST fail closed if the encoded dunestone exceeds the relay limit (cenotaph / non-standard risk).
 
-### 3.2 Varint Encoding
+Payload bytes are the concatenation of all pushdata following `OP_PUSHNUM_13`. Non-push opcodes in the payload region cause a **cenotaph** (flaw: Opcode).
 
-All integer values in Dunes are encoded with a **big-endian base-128 varint** (distinct from standard LEB128 which is little-endian).
+### 3.2 Varint Encoding (LEB128 / little-endian base-128)
 
-**Algorithm:**
-- Encode the most significant 7-bit group first
-- Set the high bit (`0x80`) on every byte **except the last**
-- The last byte has no high bit set and represents the least significant group
+All integers in the payload use **unsigned LEB128** (same as Bitcoin Runes):
 
-**Encoding table (from source):**
+- Encode **least-significant** 7-bit group first
+- Set high bit `0x80` on every byte **except the last**
+- Decode: accumulate `(byte & 0x7f) << shift`, `shift += 7`, until high bit clear
+
+**Encoding table:**
 
 | Value | Encoded bytes |
 | --- | --- |
 | 0 | `0x00` |
 | 1 | `0x01` |
 | 127 | `0x7F` |
-| 128 | `0x80 0x00` |
-| 255 | `0x80 0x7F` |
-| 256 | `0x81 0x00` |
-| 16383 | `0xFE 0x7F` |
-| 16384 | `0xFF 0x00` |
-| 65535 | `0x82 0xFE 0x7F` |
-| 2^32 | `0x8E 0xFE 0xFE 0xFF 0x00` |
-
-**Decoding algorithm:**
+| 128 | `0x80 0x01` |
+| 255 | `0xFF 0x01` |
+| 256 | `0x80 0x02` |
 
 ```python
-def decode_varint(buf, pos=0):
-    n = 0
-    while True:
-        b = buf[pos]; pos += 1
-        n *= 128
-        if b < 128:          # final byte
-            return n + b, pos
-        n += (b - 127)       # continuation: contribute (b & 0x7F) + 1
-```
-
-**Encoding algorithm:**
-
-```python
-def encode_varint(n):
+def encode_leb128(n: int) -> bytes:
     out = []
     while True:
-        byte = n & 0x7F          # low 7 bits
-        if out:                  # not the first byte added → this is a less-significant group
-            byte |= 0x80         # set continuation bit
-        out.append(byte)
-        if n < 128:
-            break
-        n = n // 128 - 1
-    return bytes(reversed(out))  # most significant first
+        byte = n & 0x7F
+        n >>= 7
+        if n:
+            out.append(byte | 0x80)
+        else:
+            out.append(byte)
+            return bytes(out)
+
+def decode_leb128(buf: bytes, pos: int = 0):
+    value, shift = 0, 0
+    while True:
+        b = buf[pos]; pos += 1
+        value |= (b & 0x7F) << shift
+        if b < 0x80:
+            return value, pos
+        shift += 7
+        if shift >= 128:
+            raise ValueError("varint overflow")
 ```
+
+Invalid varints → **cenotaph** (flaw: Varint).
 
 ### 3.3 Payload Structure
 
-The payload is a flat sequence of varint-encoded integers. It is parsed as a stream of `(tag, value)` pairs until the `Body` tag (0) is encountered, after which the remaining integers are interpreted as edict triples.
+The payload is a flat sequence of LEB128 integers. It is parsed as `(tag, value)` pairs until the `Body` tag (0). After Body, remaining integers are **edicts in groups of four**.
 
 ```
-payload = [tag, value, tag, value, ..., Body(0), edict_id_delta, edict_amount, edict_output, ...]
+payload = [tag, value, tag, value, …, Body(0),
+           Δblock, Δtx, amount, output, …]
 ```
 
-Duplicate tags: only the first occurrence is used; subsequent duplicates are ignored.
+Duplicate tags: first occurrence wins; later values ignored.
 
-### 3.4 Tag Reference
+### 3.4 Tag Reference (normative — dogex / dojak)
 
-All tags are encoded as varint integers. Even-numbered tags are **protocol tags** — unknown even tags cause the transaction to be treated as a Cenotaph. Odd-numbered tags are **optional hints** — unknown odd tags are silently ignored.
+Even-numbered tags are **must-understand** — unknown even tags → cenotaph. Odd tags are optional hints — unknown odds ignored.
 
-| Tag value | Name | Description |
+| Tag | Name | Description |
 | --- | --- | --- |
-| 0 | Body | Marks end of field section; edicts follow |
-| 1 | Divisibility | Number of decimal places (0–38) |
-| 2 | Flags | Bitmask of operation flags (see §3.5) |
-| 3 | Spacers | Bitmask of `•` separator positions in name |
-| 4 | Dune | Dune name encoded as u128 (see §3.6) |
-| 5 | Symbol | Unicode code point for display symbol |
-| 6 | Limit | Per-mint amount (open mint) |
-| 8 | OffsetEnd | Block offset from etch height at which minting ends |
-| 12 | Pointer | Default output index for unallocated balances |
-| 14 | HeightStart | Absolute block height at which minting begins |
-| 16 | OffsetStart | Block offset from etch height at which minting begins |
-| 18 | HeightEnd | Absolute block height at which minting ends |
-| 20 | Cap | Maximum number of mint transactions |
-| 22 | Premine | Amount allocated to the etching transaction |
-| 254 | Cenotaph | Forces all inputs to burn (reserved) |
-| 255 | Nop | No-op (ignored) |
+| 0 | Body | End of fields; edicts follow |
+| 1 | Divisibility | Decimal places (0–38) |
+| 2 | Flags | Operation flags (§3.5) |
+| 3 | Spacers | Bitmask of `•` positions in name |
+| 4 | Dune | Name as base-26 u128 (§3.6) |
+| 5 | Symbol | Unicode code point |
+| 6 | Premine | Amount allocated on etch |
+| 7 | Turbo | (alt path; prefer Flags bit) |
+| 8 | Cap | Max number of mints |
+| 10 | Amount | Units per open mint |
+| 12 | HeightStart | Absolute mint start height |
+| 14 | HeightEnd | Absolute mint end height |
+| 16 | OffsetStart | Mint start offset from etch height |
+| 18 | OffsetEnd | Mint end offset from etch height |
+| 20 | Mint | **Repeated twice**: block, then tx of Dune ID to mint |
+| 22 | Pointer | Default output for unallocated balances |
+| 126 | Cenotaph | Forces burn treatment |
+| 127 | Nop | Ignored |
 
 ### 3.5 Flags Field
 
-The Flags tag (2) carries a bitmask. Known flag bits:
+Flags tag (2) bitmask:
 
 | Bit | Value | Name | Meaning |
 | --- | --- | --- | --- |
-| 0 | 1 | Etching | This transaction creates a new Dune |
-| 1 | 2 | Terms | The Dune has open mint terms |
-| 2 | 4 | Turbo | Opts into future protocol upgrades |
-| 127 | 2^127 | Cenotaph | Forces cenotaph treatment |
+| 0 | 1 | Etching | Creates a new Dune |
+| 1 | 2 | Terms | Open mint terms present |
+| 2 | 4 | Turbo | Opt into future protocol upgrades |
 
-If the Flags field, after all known bits are consumed, has any remaining bits set, the transaction MUST be treated as a Cenotaph.
+Unrecognized flag bits remaining after known bits → **cenotaph**.
 
 ### 3.6 Dune Name Encoding
 
-Dune names are uppercase Latin letters A–Z only. The name is encoded as a u128 using **base-26 bijective numeration**:
-
-```
-"A"  = 0
-"B"  = 1
-...
-"Z"  = 25
-"AA" = 26
-"AB" = 27
-...
-```
-
-**Encoding algorithm:**
+Names: uppercase A–Z only (spacers separate). Encoded as u128 base-26 bijective:
 
 ```python
-def encode_dune_name(name):
-    # name must be uppercase A-Z only, no separators
+def encode_dune_name(name: str) -> int:
     x = 0
     for i, c in enumerate(name):
         if i > 0:
@@ -164,57 +149,54 @@ def encode_dune_name(name):
     return x
 ```
 
-**Examples:**
-
-| Name | u128 value |
+| Name | u128 (approx) |
 | --- | --- |
 | `A` | 0 |
 | `Z` | 25 |
 | `AA` | 26 |
-| `WOW` | (W=22, O=14, W=22) → 22 + 23×26 + 15×676 = 10786 |
-| `DOGECOIN` | large u128 value |
+| `THEBLACKDOGE` | 74563888408895942 |
 
-**Spacers:** The `•` separator character is not stored in the name. Instead, the Spacers tag (3) carries a bitmask where bit N being set indicates a `•` after the Nth character of the name.
+**Spacers:** Tag 3 bitmask — bit *N* set → `•` after character index *N*.  
+Example: `THE•BLACK•DOGE` → letters `THEBLACKDOGE`, spacers bits **2** and **7** (`0b10000100` = 132).
 
-Example: `DOG•ECOIN` → name `DOGECOIN`, spacers = `0b00000100` (bit 2 set = spacer after index 2).
+**Difficulty schedule (mainnet):** from Dune genesis height `5_084_000`, minimum name length ramps from 12 → 1 character (~17 280 blocks per step). At Dogenals Era 2 genesis (`6_142_069`) all lengths are unlocked. See dogex `Dune::minimum_at_height`.
 
-### 3.7 Dune ID Encoding
+### 3.7 Dune ID
 
-A Dune ID is a `(block_height, tx_index)` pair encoded as a single u128:
+A Dune ID is `(block_height, tx_index)` of the etching transaction.
 
-```
-id = (height as u128) << 16 | (index as u16 as u128)
-```
+**Text form:** `"block:tx"` (e.g. `"6142100:3"`).
 
-**Text representation:** `"height:index"` (e.g., `"5058400:0"`)
-
-The Claim Bit pattern (`id & 0x80000000 != 0`) is reserved for special mint operations.
+Mint ops encode two consecutive Tag 20 values: `block`, then `tx`.
 
 ### 3.8 Edict Encoding (Body Section)
 
-After the Body tag (0), edicts are encoded as a flat sequence of `(id_delta, amount, output)` triples, each value varint-encoded:
+After Body (0), edicts are **four-tuples** (Bitcoin Runes parity):
 
 ```
-Body(0), id_delta_0, amount_0, output_0, id_delta_1, amount_1, output_1, ...
+Body(0), Δblock₀, Δtx₀, amount₀, output₀, Δblock₁, Δtx₁, amount₁, output₁, …
 ```
 
-**ID delta compression:** Edicts MUST be sorted by Dune ID before encoding. The `id_delta` field is the difference between consecutive Dune IDs (not the absolute ID). The first edict's `id_delta` is its absolute ID.
+Edicts MUST be sorted by `(block, tx)` before encoding. Deltas:
+
+- `Δblock` = current.block − previous.block  
+- `Δtx` = current.tx − previous.tx if same block, else absolute `current.tx`  
+- First edict: previous = `(0, 0)`
 
 ```python
-# Encoding edicts
-edicts.sort(key=lambda e: e.id)
-prev_id = 0
-for edict in edicts:
-    encode_varint(edict.id - prev_id)   # delta
-    encode_varint(edict.amount)
-    encode_varint(edict.output)
-    prev_id = edict.id
+prev_block, prev_tx = 0, 0
+for e in sorted_edicts:
+    d_block = e.block - prev_block
+    d_tx = (e.tx - prev_tx) if d_block == 0 else e.tx
+    encode_leb128(d_block); encode_leb128(d_tx)
+    encode_leb128(e.amount); encode_leb128(e.output)
+    prev_block, prev_tx = e.block, e.tx
 ```
 
 **Special values:**
-- `amount = 0`: Send all remaining balance of this Dune to the specified output
-- `output = tx.output.len()`: Send to the Pointer output (or burn if no Pointer)
-
+- `amount = 0`: all remaining of this Dune to `output`
+- `output == n_outputs`: pointer / burn edge case — wallets MUST warn (accidental burn risk)
+- Remaining unallocated after edicts → pointer output if set, else first non-OP_RETURN; **cenotaph burns all**
 ---
 
 ## 3. Key Terms

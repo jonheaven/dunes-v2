@@ -1,7 +1,12 @@
 {
-  "$comment": "Dunes first-pass vectors validate decoded message shape only. Varint wire decoding, cenotaph behavior, mint terms, and UTXO allocation require protocol-level integration tests.",
-  "version": "1.0",
+  "$comment": "Dunes vectors: logical shapes + wire notes. Normative wire = OP_RETURN OP_PUSHNUM_13 + LEB128 (dogex/dojak/wonky). Full hex round-trips live in dogex unit tests + dojak dunestone.ts.",
+  "version": "1.1",
   "protocol": "dunes",
+  "wire": {
+    "script_prefix_hex": "6a5d",
+    "varint": "leb128",
+    "edict_tuple": ["delta_block", "delta_tx", "amount", "output"]
+  },
   "vectors": [
     {
       "id": "DUNES-001",
@@ -37,6 +42,43 @@
           "name": "DOGEDUNE"
         }
       }
+    },
+    {
+      "id": "DUNES-003",
+      "description": "Flagship THE•BLACK•DOGE etch parameters (logical)",
+      "expect": "pass",
+      "payload": {
+        "p": "dunes",
+        "etching": {
+          "name": "THEBLACKDOGE",
+          "spacers": 132,
+          "spaced_name": "THE•BLACK•DOGE",
+          "name_u128": "74563888408895942",
+          "divisibility": 0,
+          "symbol": 128021,
+          "premine": "50000000",
+          "terms": {
+            "amount": "1000",
+            "cap": "950000"
+          },
+          "flags": ["etching", "terms"]
+        }
+      },
+      "notes": "See dogenals/docs/THE_BLACK_DOGE.md. Encode with dojak encodeDunestone / dogex tags."
+    },
+    {
+      "id": "DUNES-004",
+      "description": "Empty payload after OP_13 is valid empty dunestone (not cenotaph)",
+      "expect": "pass",
+      "wire_prefix_hex": "6a5d",
+      "payload_hex": "",
+      "notes": "dogex empty_payload_is_valid_dunestone unit test"
+    },
+    {
+      "id": "DUNES-005",
+      "description": "LEB128 smoke: 128 encodes as 80 01 (not big-endian 80 00)",
+      "expect": "pass",
+      "leb128": { "value": 128, "hex": "8001" }
     }
   ]
 }
