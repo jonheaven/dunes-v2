@@ -1,6 +1,6 @@
 # ÐLaunch Protocol Specification
 
-**Version:** 0.2  
+**Version:** 0.3  
 **Status:** Launch Draft  
 **Chain:** Dogecoin  
 **Protocol Marker:** `p: "Ð:LAUNCH"` (indexers MUST also accept ASCII alias `p: "dlaunch"`)
@@ -42,16 +42,16 @@ DRC-20 remains available for compatibility and a dedicated trading surface, but 
 ## 2. Status and Scope
 
 - **Status:** Launch Draft (v0.2 multi-lane graduation)
-- **In scope:** On-chain `launch`, `buy`, `graduate`, and `set_ticker_lock` operations; bonding curve price computation; graduation state transitions; ticker exclusivity; Ð𝕏 reputation gating; post-graduation minting into a declared **asset lane**.
+- **In scope:** On-chain `launch`, `buy`, `graduate`, and `set_ticker_lock` operations; bonding curve price computation; graduation state transitions; Ð𝕏 reputation gating; post-graduation minting into a declared **asset lane**.
 - **Out of scope:** Off-chain UI/UX, custodial wallets, cross-chain bridges, secondary market matching (ÐMP / AMM product), post-graduation staking or governance beyond what ÐMP vote ops provide.
-- **Compatibility:** Requires a Dogecoin inscription indexer that indexes ÐLaunch; for `lane: "treats"` also indexes ÐogeTreats; for `lane: "dunes"` indexes Ðunes; for `lane: "drc-20"` indexes inscription DRC-20; optionally Ð𝕏 (reputation gating) and ÐMP (secondary).
+- **Compatibility:** Requires a Dogecoin inscription indexer that indexes ÐLaunch; for `lane: "treats"` also indexes ÐogeTreats v0.2 ([IDENTITY](../treats/IDENTITY.md)); for `lane: "dunes"` indexes Ðunes; for `lane: "drc-20"` indexes inscription DRC-20; optionally Ð𝕏 (reputation gating) and ÐMP (secondary).
 
 ---
 
 ## 3. Terminology
 
-- **Launch:** A ÐLaunch project inscription created by a `launch` operation.
-- **Ticker:** A 2–8 character uppercase Latin identifier unique across ÐLaunch (FCFS). When `graduation_asset.lane` is `treats`, the ticker MUST also satisfy ÐogeTreats ticker rules after normalization (1–4 alphanumeric lowercase on the Treats wire).
+- **Launch:** A ÐLaunch project inscription created by a `launch` operation. Canonical id = **`launch_inscription_id`**.
+- **Ticker:** A 1–8 character uppercase Latin **display symbol** (MAY collide across launches). When `graduation_asset.lane` is `treats`, the ticker MUST also satisfy ÐogeTreats ticker rules after normalization (1–8 alphanumeric lowercase on the Treats wire). When `lane` is `dunes`, ticker MUST be 2–8 uppercase A–Z only.
 - **Bonding Curve:** A deterministic price function `price(supply)` locked on-chain at deploy time.
 - **Bonding Curve Phase:** The period from launch inscription through graduation trigger, during which all purchases follow the bonding curve formula. **No free mint** on the graduated lane is allowed for that ticker during this phase (see §7.3.1).
 - **Graduation:** The transition from bonding curve phase to free-market trading. Triggered when graduation conditions inscribed in the `launch` operation are met.
@@ -60,7 +60,7 @@ DRC-20 remains available for compatibility and a dedicated trading surface, but 
 - **Graduated Supply:** The total tokens credited during the bonding curve phase, which become balances on the graduated lane at graduation.
 - **Creator Address:** The Dogecoin address that receives creator proceeds from the bonding curve.
 - **Indexer:** Software that parses chain data and applies the validation rules in this spec.
-- **FCFS:** First-come-first-served; determined by inscription number (lower = earlier).
+- **FCFS:** First-come-first-served; determined by inscription number (lower = earlier). Applies to **launch inscription ordering**, not global ticker exclusivity.
 
 ---
 
@@ -69,7 +69,7 @@ DRC-20 remains available for compatibility and a dedicated trading surface, but 
 ### Goals
 
 - Deterministic price computation from on-chain parameters only.
-- FCFS ticker exclusivity enforced by inscription number.
+- **Unique launch identity** via inscription id (Solana CA-style); display tickers MAY collide.
 - No premine, no team allocation, no undisclosed supply.
 - Reputation gating via Ð𝕏 without requiring off-chain oracle.
 - Post-graduation compatibility with existing DogeTokens ecosystem.
@@ -114,24 +114,29 @@ Unknown additional fields MUST be ignored.
 
 ---
 
-## 6. Ticker Format and Exclusivity
+## 6. Ticker format (display symbol)
 
-### 6.1 Ticker Format
+### 6.1 Ticker format
 
 A valid ticker:
 
-- MUST be 2–8 characters in length.
-- MUST consist only of uppercase letters (A–Z) and digits (0–9).
-- MUST NOT be a reserved word. Reserved words are: `DOGE`, `WDOGE`, `BTC`, `ETH`, `SOL`, `BNB`, `USDT`, `USDC`.
-- MUST NOT duplicate any ticker already in `active`, `bonding`, or `graduated` state.
+- MUST be 1–8 characters in length (2–8 when `graduation_asset.lane` is `dunes`).
+- MUST consist only of uppercase letters (A–Z) and digits (0–9) (`dunes` lane: A–Z only).
+- **No reserved tickers** at protocol level (pump.fun / Solana-style); UIs disambiguate with CA and labels (e.g. native DOGE vs Treats `$DOGE`).
+- **MAY duplicate** other launches’ tickers. Colliding symbols are disambiguated by **`launch_inscription_id`** (CA).
 
-Tickers are case-normalized to uppercase for all deduplication checks. A `launch` inscription with ticker `moon` is treated as `MOON`.
+Tickers are case-normalized to uppercase for display. A `launch` inscription with ticker `moon` is shown as `MOON`.
 
-### 6.2 Ticker FCFS
+### 6.2 Launch identity (canonical)
 
-- The first valid `launch` inscription (by inscription number) for a given normalized ticker MUST be accepted.
-- All subsequent `launch` inscriptions using the same ticker MUST be ignored.
-- A `set_ticker_lock` reservation (Section 10) holds a ticker for a defined duration without launching.
+- Each valid `launch` inscription creates a **distinct project** keyed by **`launch_inscription_id`**.
+- Multiple `launch` inscriptions with the same normalized ticker MUST be accepted.
+- Indexers MUST NOT ignore later launches solely because the ticker matches an earlier launch.
+- APIs and UIs MUST show **CA** (`launch_inscription_id`) alongside ticker on every coin page, chart, and pool.
+
+### 6.3 Optional `set_ticker_lock` (deprecated)
+
+`set_ticker_lock` is **deprecated in v0.3** (ticker squatting is no longer a protocol concern). Indexers MAY ignore lock inscriptions. New product work SHOULD NOT rely on locks.
 
 ---
 
@@ -147,7 +152,7 @@ Creates a new ÐLaunch project and locks the bonding curve parameters on-chain.
 | --- | --- | --- |
 | `p` | string | MUST be `"Ð:LAUNCH"` (or alias `"dlaunch"`) |
 | `op` | string | MUST be `"launch"` |
-| `ticker` | string | 2–8 chars; A–Z, 0–9; MUST be unique (FCFS) |
+| `ticker` | string | 1–8 chars (2–8 for `dunes`); A–Z, 0–9; display symbol (collisions allowed) |
 | `name` | string | 1–64 chars |
 | `max_supply` | integer | MUST be ≥ 1,000 and ≤ 1,000,000,000,000 |
 | `curve_type` | string | MUST be `"linear"`, `"exponential"`, or `"sigmoid"` |
@@ -183,8 +188,8 @@ Creates a new ÐLaunch project and locks the bonding curve parameters on-chain.
 
 When `lane` is `treats`:
 
-- Ticker normalized for Treats wire MUST be lowercase alphanumeric **length 1–4**. Therefore for Treats-lane launches the ÐLaunch ticker MUST be 2–4 chars (intersection of §6.1 and Treats rules). **Tickers of length 5–8 are invalid for `lane: "treats"`.**
-- During `bonding`, indexers MUST **reject** any ÐogeTreats `op:"m"` (mint) for that ticker so the curve is the only supply path (see §7.3.1).
+- Ticker normalized for Treats wire MUST be lowercase alphanumeric **length 1–8** (same as direct ÐogeTreats deploy).
+- During `bonding`, indexers MUST NOT credit free Treats `m` against this launch’s virtual asset before `graduate` (see §7.3.1).
 - At graduation, holders receive Treats balances; free-market transfers use Treats `t` / burns `b`.
 
 When `lane` is `dunes` or `drc-20`, lane-specific deploy rules from those specs apply at graduation; indexers that do not implement a lane MUST reject `launch` inscriptions that select it.
@@ -220,7 +225,7 @@ When `lane` is `dunes` or `drc-20`, lane-specific deploy rules from those specs 
 
 **Validation:**
 
-1. Ticker MUST pass format checks (Section 6.1) and be unique (Section 6.2).
+1. Ticker MUST pass format checks (Section 6.1).
 2. `max_supply` MUST be within the allowed range.
 3. `curve_type` MUST be one of the three defined values.
 4. `curve_params` MUST contain all required fields for the stated `curve_type` (Section 8).
@@ -229,7 +234,7 @@ When `lane` is `dunes` or `drc-20`, lane-specific deploy rules from those specs 
 7. `royalty_bps`, if present, MUST be 0–500.
 8. `reputation_gate`, if present, MUST be one of the allowed tier strings.
 9. `graduation_asset.lane`, if present, MUST be a supported lane; if absent, treat as `"treats"`.
-10. If lane is `treats`, ticker length MUST be 2–4.
+10. If lane is `treats`, ticker length MUST be 1–8 after Treats normalization.
 
 ### 7.2 `buy`
 
@@ -288,7 +293,7 @@ Triggers graduation of a launch that has met its graduation conditions. Any addr
 
 1. Move the launch to `graduated` state.
 2. **Credit graduated supply on the launch’s `graduation_asset.lane`**, distributed to holder addresses proportional to their bonding curve purchases:
-   - **`treats`:** Ensure a ÐogeTreats deploy exists for ticker (virtual or linked). Credit Treats balances; unlock free Treats `m` only if the deploy allows it (recommended: deploy with no open free mint — supply fully from curve).
+   - **`treats`:** Materialize a **virtual ÐogeTreats deploy** with `asset_id` = **`launch_inscription_id`**, `origin` = `dlaunch`, and `deploy_txid` = launch reveal txid. Credit Treats balances to curve holders keyed by `asset_id`. See [Treats IDENTITY](../treats/IDENTITY.md).
    - **`dunes`:** Materialize a Dune for the ticker (A–Z name only). **Default policy:** **virtual etch** at first valid `graduate` with `premine = sold_supply` and **no open mint terms**, then credit address balances to curve holders. Optional `graduation_asset.dunes_etch_txid` links a real Dunestone etch; if the name is already etched, reuse that `DuneId` and credit holders only. Virtual ids SHOULD set the high bit of `tx` (`0x8000_0000`) so explorers can distinguish DLaunch-materialized dunes. **DL-DUNES-001:** During bonding, free-market Dune balances for this ticker MUST NOT be credited from open mints of a colliding name while the project is in `bonding`.
    - **`drc-20`:** Mint inscription-lane DRC-20 balances under the same ticker (legacy).
 3. Record the final bonding curve price as the graduation price.
@@ -296,19 +301,19 @@ Triggers graduation of a launch that has met its graduation conditions. Any addr
 
 **Two-layer truth:** Bonding balances are ÐLaunch inscription state (plus DOGE payments on buy reveals). Free-market lane assets exist only after graduation materialization. See `docs/DLAUNCH_TWO_LAYER_TRUTH.md`.
 
-#### 7.3.1 Bonding-phase mint lock (Treats lane)
+#### 7.3.1 Bonding phase (Treats lane)
 
 While a launch with `graduation_asset.lane == "treats"` is in `bonding`:
 
 | Rule | Requirement |
 | --- | --- |
-| `DL-TREATS-001` | Indexers MUST ignore or invalidate ÐogeTreats `op:"m"` for that ticker. |
-| `DL-TREATS-002` | Indexers MUST ignore or invalidate a second Treats `op:"d"` that would re-deploy the ticker if a virtual deploy already exists. |
-| `DL-TREATS-003` | After `graduated`, Treats transfers (`t`) and burns (`b`) MUST work; free mint (`m`) remains subject to Treats deploy `l` / remaining supply. Recommended genesis: no free mint remaining after graduation (all supply already assigned to curve buyers). |
+| `DL-TREATS-001` | Curve supply for **this `launch_inscription_id`** is authoritative; unrelated direct Treats deploys with the same display ticker are **allowed** (different `asset_id`). |
+| `DL-TREATS-002` | Indexers MUST NOT credit free Treats `m` ops against this launch’s virtual asset before `graduate`. |
+| `DL-TREATS-003` | After `graduated`, Treats transfers (`t`) and burns (`b`) MUST use `asset_id` = launch inscription id; include `i` wire prefix when ticker is ambiguous. Recommended: no free mint remaining after graduation (supply fully from curve). |
 
-### 7.4 `set_ticker_lock`
+### 7.4 `set_ticker_lock` (deprecated)
 
-Reserves a ticker for a defined duration without launching, preventing squatting by others. Intended for teams preparing a launch.
+**Status:** Deprecated v0.3. Ticker squatting is obsolete under CA identity. Indexers MAY ignore these inscriptions.
 
 **Required Fields:**
 
@@ -554,8 +559,9 @@ Indexers implementing ÐLaunch MUST:
 Indexers SHOULD expose:
 
 - `GET /dlaunch/launches` — list of all active launches with current price, supply, and tier.
-- `GET /dlaunch/launch?ticker=<TICKER>` — full state of a single launch.
-- `GET /dlaunch/balance?ticker=<TICKER>&address=<address>` — bonding curve token balance for an address.
+- `GET /dlaunch/launch?id=<LAUNCH_INSCRIPTION_ID>` — full state of a single launch (canonical).
+- `GET /dlaunch/launch?ticker=<TICKER>` — list or disambiguate launches sharing a display ticker (MAY return multiple).
+- `GET /dlaunch/balance?id=<LAUNCH_INSCRIPTION_ID>&address=<address>` — bonding curve token balance for an address.
 
 ---
 

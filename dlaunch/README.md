@@ -2,22 +2,22 @@
 
 **Protocol Marker:** `p: "Ð:LAUNCH"` (alias `dlaunch`)  
 **Display Name:** ÐLaunch  
-**Version:** 0.2  
+**Version:** 0.3  
 **Status:** Launch Draft
 
 ## Overview
 
 ÐLaunch is the Dogenals **fair-launch machine** for Dogecoin L1: deterministic bonding curves, no premine, on-chain buy history, then graduation into a **token metaprotocol lane**.
 
-### Treats-first (Black Doge era)
+### Treats-first + CA identity (v0.3)
 
-New launches **default** to graduating into **ÐogeTreats** (`p:"dt"`) — atomic OP_RETURN fungibles, not the old two-step inscription DRC-20 UX. That is intentional: DRC-20 memecoins on Dogecoin were sniped, hard to trade, and bad UX. ÐLaunch + Treats is the path for healthy meme and utility launches.
+New launches **default** to graduating into **ÐogeTreats** (`p:"dt"`). **Display tickers MAY collide** — canonical identity is **`launch_inscription_id`** (like a Solana CA). See [Treats IDENTITY](../treats/IDENTITY.md).
 
 Lanes (see spec §7.1.1):
 
 | `graduation_asset.lane` | Asset after graduate |
 |-------------------------|----------------------|
-| **`treats`** (default) | ÐogeTreats balances |
+| **`treats`** (default) | ÐogeTreats balances (`asset_id` = launch inscription id) |
 | `dunes` | Ðunes |
 | `drc-20` | Inscription DRC-20 (legacy / optional market) |
 
@@ -27,7 +27,7 @@ Lanes (see spec §7.1.1):
 launch  →  buy…  →  graduate  →  free market on chosen lane
 ```
 
-During bonding, Treats free-mint for that ticker is **locked** so the curve is the only supply path.
+During bonding, curve supply is keyed by **launch inscription id**, not ticker alone.
 
 ## Flagship example
 
@@ -39,8 +39,4 @@ See [spec.md](./spec.md).
 
 ## Indexer
 
-dogex: implement `Ð:LAUNCH` updater + APIs; Treats CF already exists for post-grad balances.
-
-## Product
-
-dogenals.com `/launch` — creator form → launch inscription + buy UI (Treats lane default).
+Reference: dogex `/api/dlaunch/*` — prefer `?id=<launch_inscription_id>` over ticker-only lookups.

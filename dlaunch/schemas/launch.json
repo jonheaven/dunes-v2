@@ -11,8 +11,8 @@
     "op": { "const": "launch" },
     "ticker": {
       "type": "string",
-      "pattern": "^[A-Z0-9]{2,8}$",
-      "description": "Uppercase ticker; 2–8 chars; A–Z and 0–9 only"
+      "pattern": "^[A-Z0-9]{1,8}$",
+      "description": "Uppercase ticker; 1–8 chars; A–Z and 0–9 only (dunes lane: 2–8 A–Z only per spec §6.1)"
     },
     "name": {
       "type": "string",
