@@ -6,6 +6,8 @@
 
 > **Dogenals forever. Doginals / classic DRC-20 are history** — migrate via wallets + ÐLaunch graduation. See [CORE_SUITE.md](../../docs/CORE_SUITE.md).
 
+**v2 is live as draft:** [V2.md](V2.md) — magic **0xÐ (0xD0)**, versioning, agents, native pool primitives. 0xÐ is fucking cool.
+
 ---
 
 ## Core Concept: Tokens Bound to UTXOs
@@ -30,11 +32,12 @@ This has significant implications:
 
 | Field | Value |
 | --- | --- |
-| Protocol marker | `"p": "dunes"` in OP_RETURN |
+| Protocol marker (v1) | `0x44` ("D") |
+| Protocol marker (v2) | **`0xD0` (Ð)** + version |
 | Storage method | OP_RETURN output with integer-encoded fields |
-| Operations | Etch (deploy), Mint, Edict (transfer) |
+| Operations | Etch (deploy), Mint, Edict (transfer) + v2 agents/pools |
 | Balance model | UTXO-native |
-| Known implementations | Open-Dunes and compatible indexers |
+| Known implementations | Open-Dunes, dogex, and compatible indexers |
 
 ---
 
@@ -43,10 +46,6 @@ This has significant implications:
 ### Etch (Deploy)
 
 Creates ("etches") a new Dune with a name, supply, and divisibility.
-
-```
-OP_RETURN [DUNE protocol message: etch operation]
-```
 
 Key parameters:
 - **Name:** The Dune's identifier (uses a base-26 encoding, not arbitrary strings)
@@ -72,6 +71,7 @@ Dunes is directly inspired by Casey Rodarmor's Runes protocol on Bitcoin. The co
 - Protocol encoding (Dunes adapts for Dogecoin's OP_RETURN limit and transaction structure)
 - Naming conventions and activation rules
 - Dogecoin-specific parameters (block times, fee model)
+- **v2**: Magic 0xÐ, agents, native pools, Dogecoin superpowers
 
 ---
 
@@ -79,7 +79,8 @@ Dunes is directly inspired by Casey Rodarmor's Runes protocol on Bitcoin. The co
 
 | Document | Description |
 | --- | --- |
-| [spec.md](spec.md) | Full technical specification |
+| [spec.md](spec.md) | Full technical specification (v1 + base) |
+| **[V2.md](V2.md)** | **Ðunes v2 draft** — 0xÐ magic, versioning, agents, pools |
 
 ---
 
@@ -90,4 +91,4 @@ Dunes is directly inspired by Casey Rodarmor's Runes protocol on Bitcoin. The co
 
 ---
 
-*Dunes is a sub-protocol of the [Dogenals](../../README.md) ecosystem.*
+*Dunes is a sub-protocol of the [Dogenals](../../README.md) ecosystem. 0xÐ forever.*
