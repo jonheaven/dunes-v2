@@ -39,13 +39,15 @@ Both flagships SHOULD use **magic 0xD0** + **version 0x02**.
 | Version | **0x02** |
 | Symbol | `🐕` |
 | Divisibility | **0** |
-| Premine | **50_000_000** (5% — LP + come-home) |
-| Mint amount | **1_000** |
-| Mint cap | **950_000** |
-| Max supply | **1_000_000_000** |
-| Turbo | false |
+| Premine | **42_069_000** (~10% — LP + come-home + treasury) |
+| Mint amount | **420** |
+| Mint cap | **901_479** → open mint ≈ 378.6M |
+| ≈ Max supply | **~420_690_000** (meme number) |
+| Turbo | **true** |
 | First pool | DOGE / THE•BLACK•DOGE |
 | Purpose | Liquidity magnet + come-home rewards |
+
+**UI:** Enable **both** Premine and Open mint (independent toggles). See [DLAUNCH_VS_ETCH.md](../../../docs/DLAUNCH_VS_ETCH.md) — **etch before hype**; DLaunch is optional and does not replace etching for name claim.
 
 ---
 
