@@ -1,6 +1,6 @@
 # ÐLaunch Protocol Specification
 
-**Version:** 0.3  
+**Version:** 0.1  
 **Status:** Launch Draft  
 **Chain:** Dogecoin  
 **Protocol Marker:** `p: "Ð:LAUNCH"` (indexers MUST also accept ASCII alias `p: "dlaunch"`)
@@ -11,7 +11,20 @@
 
 ÐLaunch is the Dogenals standard for **fair, native Dogecoin L1 token launches** using deterministic bonding curves. It eliminates the core failure modes of ad-hoc launches: insider premines, undisclosed team allocations, graduation manipulation, and cross-chain “Doge cosplay” launchpads.
 
-A ÐLaunch project progresses through a bonding curve phase where every purchase is priced by a public mathematical formula inscribed at deploy time, then **graduates** into free-market trading on a chosen **token metaprotocol lane** (the graduated asset). The full lifecycle — deploy, buy, graduate — is on-chain, auditable by any independent indexer, and requires no private coordination with any platform.
+A ÐLaunch project progresses through a bonding curve phase where every purchase is priced by a public mathematical formula inscribed at deploy time, then **graduates** into free-market trading on a chosen **token metaprotocol lane** (the graduated asset). The full lifecycle — deploy, buy, sell, graduate/migrate — is on-chain, auditable by any independent indexer, and requires no private coordination with any platform.
+
+### 1.0 Bonding economics
+
+Bonding DOGE does **not** all go to the creator. Each `buy` splits payment in the same reveal transaction:
+
+| Destination | Share | Purpose |
+| --- | --- | --- |
+| `treasury_address` | `10000 - creator_fee_bps` | Curve reserve → seeds Ð𝕏Ð LP at graduation |
+| `creator_address` | `creator_fee_bps` (default **100** = 1%, max **500**) | Creator reward during bonding |
+
+`sell` pays the seller from the treasury (same-tx). At graduation, treasury DOGE migrates into a Ð𝕏Ð pool and LP is protocol-locked (burned/unclaimable). Creators continue to earn via `royalty_bps` (ÐMP) and optional DXD creator fee share — not by taking the full bonding vault.
+
+**Custody:** `treasury_address` MUST differ from `creator_address`. Indexers never hold keys. Launchers SHOULD use multisig/cold for the treasury. Protocol enforcement is same-tx output verification (inscription-native).
 
 ### 1.1 Why multi-lane (Treats-first)
 
@@ -41,9 +54,9 @@ DRC-20 remains available for compatibility and a dedicated trading surface, but 
 
 ## 2. Status and Scope
 
-- **Status:** Launch Draft (v0.2 multi-lane graduation)
-- **In scope:** On-chain `launch`, `buy`, `graduate`, and `set_ticker_lock` operations; bonding curve price computation; graduation state transitions; Ð𝕏 reputation gating; post-graduation minting into a declared **asset lane**.
-- **Out of scope:** Off-chain UI/UX, custodial wallets, cross-chain bridges, secondary market matching (ÐMP / AMM product), post-graduation staking or governance beyond what ÐMP vote ops provide.
+- **Status:** Launch Draft (treasury curve + creator fees + sell + LP migrate)
+- **In scope:** On-chain `launch`, `buy`, `sell`, `graduate` (with treasury→Ð𝕏Ð migrate), and `set_ticker_lock` operations; bonding curve price computation; graduation state transitions; Ð𝕏 reputation gating; post-graduation minting into a declared **asset lane**.
+- **Out of scope:** Off-chain UI/UX, platform hot-wallet custody of treasury keys, cross-chain bridges, secondary market matching (ÐMP / full AMM product beyond Ð𝕏Ð Core Lite), post-graduation staking or governance beyond what ÐMP vote ops provide.
 - **Compatibility:** Requires a Dogecoin inscription indexer that indexes ÐLaunch; for `lane: "treats"` also indexes ÐogeTreats v0.2 ([IDENTITY](../treats/IDENTITY.md)); for `lane: "dunes"` indexes Ðunes; for `lane: "drc-20"` indexes inscription DRC-20; optionally Ð𝕏 (reputation gating) and ÐMP (secondary).
 
 ---
@@ -58,7 +71,9 @@ DRC-20 remains available for compatibility and a dedicated trading surface, but 
 - **Graduation Trigger:** The on-chain condition that, when met, causes a graduation. Defined in the `launch` inscription and immutable thereafter.
 - **Graduation asset / lane:** The metaprotocol that receives graduated balances (`treats` | `dunes` | `drc-20`).
 - **Graduated Supply:** The total tokens credited during the bonding curve phase, which become balances on the graduated lane at graduation.
-- **Creator Address:** The Dogecoin address that receives creator proceeds from the bonding curve.
+- **Creator Address:** The Dogecoin address that receives the **creator fee** slice of each `buy` (not the full bonding proceeds).
+- **Treasury Address:** The Dogecoin address that receives the bonding-curve reserve (majority of each `buy`). Used for `sell` payouts and Ð𝕏Ð LP seeding at graduation. MUST differ from `creator_address`.
+- **Creator fee bps:** Basis points of each buy paid to `creator_address` (default 100 = 1%, max 500).
 - **Indexer:** Software that parses chain data and applies the validation rules in this spec.
 - **FCFS:** First-come-first-served; determined by inscription number (lower = earlier). Applies to **launch inscription ordering**, not global ticker exclusivity.
 
@@ -77,8 +92,8 @@ DRC-20 remains available for compatibility and a dedicated trading surface, but 
 
 ### Non-Goals
 
-- Custody of DOGE or tokens at any point.
-- Smart contract execution (Dogecoin has no EVM).
+- Platform custody of treasury private keys (launchers control `treasury_address`).
+- Smart contract / PDA execution (Dogecoin has no EVM; enforcement is same-tx output verification).
 - Cross-chain bridges or wrapped assets.
 - Governance beyond ÐMP vote ops on graduated tokens.
 - Guaranteed price appreciation; the bonding curve defines price, not value.
@@ -136,7 +151,7 @@ Tickers are case-normalized to uppercase for display. A `launch` inscription wit
 
 ### 6.3 Optional `set_ticker_lock` (deprecated)
 
-`set_ticker_lock` is **deprecated in v0.3** (ticker squatting is no longer a protocol concern). Indexers MAY ignore lock inscriptions. New product work SHOULD NOT rely on locks.
+`set_ticker_lock` is **deprecated** (ticker squatting is no longer a protocol concern). Indexers MAY ignore lock inscriptions. New product work SHOULD NOT rely on locks.
 
 ---
 
@@ -159,11 +174,13 @@ Creates a new ÐLaunch project and locks the bonding curve parameters on-chain.
 | `curve_params` | object | See Section 8 |
 | `graduation_trigger` | object | See Section 9 |
 | `creator_address` | string | Valid Dogecoin address |
+| `treasury_address` | string | Valid Dogecoin address; MUST ≠ `creator_address` (**required**) |
 
 **Optional Fields:**
 
 | Field | Type | Default | Description |
 | --- | --- | --- | --- |
+| `creator_fee_bps` | integer | 100 | Share of each buy paid to creator (koinu); MUST be 0–500 |
 | `graduation_asset` | object | `{ "lane": "treats" }` | Graduated metaprotocol; see §7.1.1 |
 | `royalty_bps` | integer | 0 | Post-graduation secondary royalty in basis points; MUST be 0–500 |
 | `description` | string | — | Project description; max 512 chars |
@@ -216,6 +233,8 @@ When `lane` is `dunes` or `drc-20`, lane-specific deploy rules from those specs 
     "lane": "treats"
   },
   "creator_address": "DCreatorAddressHere1234567890abcdef",
+  "treasury_address": "DTreasuryMultisigHere1234567890abcde",
+  "creator_fee_bps": 100,
   "royalty_bps": 0,
   "description": "Flagship ÐogeTreat fair-launched via ÐLaunch bonding curve. No premine.",
   "website": "https://dogenals.com/noiz",
@@ -231,10 +250,12 @@ When `lane` is `dunes` or `drc-20`, lane-specific deploy rules from those specs 
 4. `curve_params` MUST contain all required fields for the stated `curve_type` (Section 8).
 5. `graduation_trigger` MUST be a valid trigger object (Section 9).
 6. `creator_address` MUST be a valid Dogecoin address.
-7. `royalty_bps`, if present, MUST be 0–500.
-8. `reputation_gate`, if present, MUST be one of the allowed tier strings.
-9. `graduation_asset.lane`, if present, MUST be a supported lane; if absent, treat as `"treats"`.
-10. If lane is `treats`, ticker length MUST be 1–8 after Treats normalization.
+7. `treasury_address` MUST be a valid Dogecoin address and MUST NOT equal `creator_address` (case-insensitive).
+8. `creator_fee_bps`, if present, MUST be 0–500; if absent, treat as **100**.
+9. `royalty_bps`, if present, MUST be 0–500.
+10. `reputation_gate`, if present, MUST be one of the allowed tier strings.
+11. `graduation_asset.lane`, if present, MUST be a supported lane; if absent, treat as `"treats"`.
+12. If lane is `treats`, ticker length MUST be 1–8 after Treats normalization.
 
 ### 7.2 `buy`
 
@@ -253,12 +274,12 @@ Purchases tokens during the bonding curve phase. The buyer pays DOGE; the indexe
 
 1. A `launch` inscription with the given ticker MUST exist and MUST be in `bonding` state.
 2. The buyer address MUST meet the `reputation_gate` tier of the launch (if not `"none"`). The buyer is the address that receives the inscription UTXO.
-3. The inscription transaction MUST include a DOGE output to `creator_address` of at least `amount_doge` koinu.
+3. **Payment:** Let `fee = floor(amount_doge * creator_fee_bps / 10000)` and `to_treasury = amount_doge - fee`. The inscription transaction MUST include DOGE outputs of at least `fee` koinu to `creator_address` **and** at least `to_treasury` koinu to `treasury_address`.
 4. `amount_doge` MUST be ≥ the minimum price for one token unit at current supply (computed by the curve formula — indexer MUST reject dust buys below minimum unit price).
 5. The computed token amount (floor of `amount_doge / current_unit_price`) MUST be ≥ 1.
 6. The total sold supply after this buy MUST NOT exceed `max_supply`.
 
-**Token credit:** Indexers credit the buyer address with `floor(amount_doge / current_unit_price)` tokens. The `current_unit_price` is computed at the supply level at the START of this transaction (pre-buy supply). Partial koinu refunds are not protocol-enforced; buyers should size orders to avoid overpayment.
+**Token credit:** Indexers credit the buyer address with `floor(amount_doge / current_unit_price)` tokens. The `current_unit_price` is computed at the supply level at the START of this transaction (pre-buy supply). Partial koinu refunds are not protocol-enforced; buyers should size orders to avoid overpayment. Indexers MUST add `to_treasury` to `treasury_raised_koinu` and `fee` to `creator_fees_koinu`.
 
 **Example:**
 
@@ -268,6 +289,39 @@ Purchases tokens during the bonding curve phase. The buyer pays DOGE; the indexe
   "op": "buy",
   "ticker": "MOON",
   "amount_doge": 50000000
+}
+```
+
+### 7.2.1 `sell`
+
+Sells bonding-curve tokens back into the treasury reserve during the bonding phase.
+
+**Required Fields:**
+
+| Field | Type | Constraints |
+| --- | --- | --- |
+| `p` | string | MUST be `"Ð:LAUNCH"` |
+| `op` | string | MUST be `"sell"` |
+| `ticker` | string | Launch in `bonding` |
+| `amount_tokens` | integer | Tokens to sell; MUST be ≥ 1 and ≤ seller balance |
+
+**Validation:**
+
+1. Launch MUST be in `bonding`.
+2. Seller (inscription recipient) MUST hold ≥ `amount_tokens`.
+3. Let `unit = unit_price(supply_before_sell)` and `doge_out = amount_tokens * unit` (saturating). `doge_out` MUST NOT exceed remaining `treasury_raised_koinu` accounting (indexer-tracked).
+4. The inscription transaction MUST include a DOGE output from the economic flow of at least `doge_out` koinu to the seller address (typically funded by spending treasury UTXOs in the same reveal tx).
+5. Indexers MUST debit seller balance, reduce `sold_supply` by `amount_tokens`, and subtract `doge_out` from `treasury_raised_koinu`.
+
+**Example:**
+
+```json
+{
+  "p": "Ð:LAUNCH",
+  "op": "sell",
+  "ticker": "MOON",
+  "amount_tokens": 1000,
+  "launch_inscription_id": "<optional CA>"
 }
 ```
 
@@ -298,8 +352,9 @@ Triggers graduation of a launch that has met its graduation conditions. Any addr
    - **`drc-20`:** Mint inscription-lane DRC-20 balances under the same ticker (legacy).
 3. Record the final bonding curve price as the graduation price.
 4. Make the ticker available for free-market product layers (ÐMP listings where applicable; Treats transfers; Ðunes transfers; Ð𝕏Ð pools).
+5. **Graduate migrate:** Register (or update) a Ð𝕏Ð DOGE/asset pool for this launch. Seed DOGE reserve from `treasury_raised_koinu` and token reserve from graduated supply (or documented seed fraction). Mark LP as **protocol-locked** (`lp_locked=true`) — shares MUST NOT be claimable/removable by the creator as a dump vector. Prefer burning LP in the index sense (Uniswap-v2 MINIMUM_LIQUIDITY style lock of the migrate mint).
 
-**Two-layer truth:** Bonding balances are ÐLaunch inscription state (plus DOGE payments on buy reveals). Free-market lane assets exist only after graduation materialization. See `docs/DLAUNCH_TWO_LAYER_TRUTH.md`.
+**Two-layer truth:** Bonding balances are ÐLaunch inscription state (plus DOGE payments on buy/sell reveals). Free-market lane assets exist only after graduation materialization. See `docs/DLAUNCH_TWO_LAYER_TRUTH.md`.
 
 #### 7.3.1 Bonding phase (Treats lane)
 
@@ -313,7 +368,7 @@ While a launch with `graduation_asset.lane == "treats"` is in `bonding`:
 
 ### 7.4 `set_ticker_lock` (deprecated)
 
-**Status:** Deprecated v0.3. Ticker squatting is obsolete under CA identity. Indexers MAY ignore these inscriptions.
+**Status:** Deprecated. Ticker squatting is obsolete under CA identity. Indexers MAY ignore these inscriptions.
 
 **Required Fields:**
 
@@ -464,7 +519,7 @@ Graduation fires when ÐMP vote operations on the launch inscription reach `quor
   │
   │ launch inscription (valid)
   ▼
-[bonding]  ◄──── buy inscriptions (zero or more)
+[bonding]  ◄──── buy / sell inscriptions (zero or more)
   │
   │ graduate inscription (trigger satisfied)
   ▼
@@ -492,7 +547,7 @@ Graduation fires when ÐMP vote operations on the launch inscription reach `quor
 
 | State | Description |
 | --- | --- |
-| `bonding` | Launch active; buys accepted; graduation not yet triggered |
+| `bonding` | Launch active; buys and sells accepted; graduation not yet triggered |
 | `graduated` | Graduation trigger fired; DogeTokens minted; no more buys |
 | `locked` | Ticker reserved by `set_ticker_lock`; no buys; lock can convert to `bonding` |
 
@@ -577,7 +632,7 @@ All curve parameters are locked on-chain at `launch` time and MUST NOT be modifi
 
 ### 15.3 Rug Prevention
 
-There is no premine. There is no creator token allocation. The creator earns DOGE from the `creator_address` payment outputs in `buy` transactions, not from tokens. Post-graduation `royalty_bps` is the only ongoing creator benefit, and it is capped at 500 bps (5%).
+There is no premine. There is no creator token allocation. The creator earns only `creator_fee_bps` of each buy (default 1%) plus post-grad `royalty_bps` / DXD creator fee share — **not** the bonding treasury. The treasury seeds permanent Ð𝕏Ð liquidity (`lp_locked`). Launchers who set `treasury_address` to a key they unilaterally control can still mis-spend UTXOs outside the protocol; honest deployments use multisig/cold and only sign protocol-valid sell/migrate PSBTs. Indexers MUST reject buys/sells that fail same-tx payment rules.
 
 ### 15.4 Reputation Sybil Attacks
 
@@ -599,8 +654,9 @@ Full threat model: [docs/security/threat-model.md](../../docs/security/threat-mo
 
 Canonical examples live in [`examples/`](examples/):
 
-- [`launch-valid.json`](examples/launch-valid.json) — valid linear curve launch
+- [`launch-valid.json`](examples/launch-valid.json) — valid linear curve launch (treasury required)
 - [`buy-valid.json`](examples/buy-valid.json) — valid buy during bonding phase
+- [`sell-valid.json`](examples/sell-valid.json) — valid sell during bonding phase
 - [`graduate-valid.json`](examples/graduate-valid.json) — valid graduation
 - [`set_ticker_lock-valid.json`](examples/set_ticker_lock-valid.json) — valid ticker lock
 
@@ -614,6 +670,7 @@ Machine-readable schemas: [`schemas/`](schemas/)
 
 - [`launch.json`](schemas/launch.json)
 - [`buy.json`](schemas/buy.json)
+- [`sell.json`](schemas/sell.json)
 - [`graduate.json`](schemas/graduate.json)
 - [`set_ticker_lock.json`](schemas/set_ticker_lock.json)
 
@@ -626,6 +683,7 @@ Machine-readable schemas: [`schemas/`](schemas/)
 | **DogeTokens (DRC-20)** | Graduated supply is minted as DRC-20 tokens under the same ticker |
 | **Ð𝕏** | Reputation tiers gate `buy` access and `set_ticker_lock` eligibility |
 | **ÐMP** | Graduated tokens are tradeable via ÐMP; `royalty_bps` applies to secondary sales |
+| **Ð𝕏Ð** | Graduate migrates treasury DOGE into a locked DOGE/asset pool |
 | **ÐMS** | `dms_inscription_id` links project metadata, legal disclosures, and RWA attestations |
 
 ---

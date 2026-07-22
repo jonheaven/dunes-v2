@@ -4,7 +4,7 @@
   "title": "ÐLaunch launch operation",
   "description": "Creates a new ÐLaunch bonding curve project and locks curve parameters on-chain.",
   "type": "object",
-  "required": ["p", "op", "ticker", "name", "max_supply", "curve_type", "curve_params", "graduation_trigger", "creator_address"],
+  "required": ["p", "op", "ticker", "name", "max_supply", "curve_type", "curve_params", "graduation_trigger", "creator_address", "treasury_address"],
   "additionalProperties": true,
   "properties": {
     "p": { "const": "Ð:LAUNCH" },
@@ -48,7 +48,20 @@
       "type": "string",
       "minLength": 26,
       "maxLength": 62,
-      "description": "Valid Dogecoin address (Base58Check or Bech32)"
+      "description": "Receives creator_fee_bps of each buy"
+    },
+    "treasury_address": {
+      "type": "string",
+      "minLength": 26,
+      "maxLength": 62,
+      "description": "Bonding reserve; MUST differ from creator_address"
+    },
+    "creator_fee_bps": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 500,
+      "default": 100,
+      "description": "Share of each buy paid to creator (default 1%)"
     },
     "graduation_asset": {
       "type": "object",

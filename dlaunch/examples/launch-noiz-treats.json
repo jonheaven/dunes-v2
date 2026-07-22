@@ -17,6 +17,8 @@
     "lane": "treats"
   },
   "creator_address": "DCreatorAddressHere1234567890abcdef",
+  "treasury_address": "DTreasuryMultisigHere1234567890abcde",
+  "creator_fee_bps": 100,
   "royalty_bps": 0,
   "description": "Flagship ÐogeTreat fair-launched via ÐLaunch. No premine. Graduates to p:\"dt\" Treats balances.",
   "website": "https://dogenals.com/noiz",

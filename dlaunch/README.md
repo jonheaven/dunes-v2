@@ -2,16 +2,18 @@
 
 **Protocol Marker:** `p: "Ð:LAUNCH"` (alias `dlaunch`)  
 **Display Name:** ÐLaunch  
-**Version:** 0.3  
+**Version:** 0.1  
 **Status:** Launch Draft
 
 ## Overview
 
-ÐLaunch is the Dogenals **fair-launch machine** for Dogecoin L1: deterministic bonding curves, no premine, on-chain buy history, then graduation into a **token metaprotocol lane**.
+ÐLaunch is the Dogenals **fair-launch machine** for Dogecoin L1: deterministic bonding curves, treasury reserve, no premine, on-chain buy/sell history, then graduation into a **token metaprotocol lane**.
 
-### Treats-first + CA identity (v0.3)
+### Treats-first + CA identity
 
 New launches **default** to graduating into **ÐogeTreats** (`p:"dt"`). **Display tickers MAY collide** — canonical identity is **`launch_inscription_id`** (like a Solana CA). See [Treats IDENTITY](../treats/IDENTITY.md).
+
+Every launch **requires** a `treasury_address` (≠ `creator_address`) for bonding reserve, sell-back payouts, and Ð𝕏Ð LP seed at graduation.
 
 Lanes (see spec §7.1.1):
 
@@ -24,7 +26,7 @@ Lanes (see spec §7.1.1):
 ## Lifecycle
 
 ```text
-launch  →  buy…  →  graduate  →  free market on chosen lane
+launch  →  buy / sell…  →  graduate  →  free market on chosen lane
 ```
 
 During bonding, curve supply is keyed by **launch inscription id**, not ticker alone.
