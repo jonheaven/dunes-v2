@@ -1,0 +1,7 @@
+{
+  "_comment": "Valid sell during bonding: burns 1000 tokens; reveal tx must pay doge_out from treasury to seller.",
+  "p": "Ð:LAUNCH",
+  "op": "sell",
+  "ticker": "MOON",
+  "amount_tokens": 1000
+}

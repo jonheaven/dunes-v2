@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/jonheaven/dogenals/spec/protocols/dlaunch/schemas/sell.json",
+  "title": "ÐLaunch sell operation",
+  "description": "Sells bonding-curve tokens back to the treasury during bonding. Requires DOGE payout to seller in the inscription transaction.",
+  "type": "object",
+  "required": ["p", "op", "ticker", "amount_tokens"],
+  "additionalProperties": true,
+  "properties": {
+    "p": { "const": "Ð:LAUNCH" },
+    "op": { "const": "sell" },
+    "ticker": {
+      "type": "string",
+      "pattern": "^[A-Z0-9]{1,8}$"
+    },
+    "amount_tokens": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Token units to sell back into the curve treasury"
+    },
+    "launch_inscription_id": {
+      "type": "string",
+      "description": "Optional canonical launch CA when ticker is ambiguous"
+    }
+  }
+}
