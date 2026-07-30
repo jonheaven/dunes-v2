@@ -1,7 +1,7 @@
 {
   "version": "1.0",
   "protocol": "dlaunch",
-  "description": "Structural conformance vectors for ÐLaunch operations. Runtime checks (Ð𝕏 tier lookup, DOGE payment verification, supply state, ticker availability, reserved-ticker rejection) are indexer responsibilities not covered here.",
+  "description": "Structural conformance vectors for ÐLaunch operations. Runtime checks (Ð𝕏 tier lookup, DOGE payment verification, supply state, ÐA/ticker ambiguity) are indexer responsibilities not covered here.",
   "vectors": [
     {
       "id": "launch-linear-valid",
@@ -18,6 +18,7 @@
         "curve_params": { "base_price": 1000, "slope": 10 },
         "graduation_trigger": { "type": "supply_threshold", "value": 800000 },
         "creator_address": "DCreatorAddressHere1234567890abcde",
+        "treasury_address": "DTreasuryMultisigHere1234567890abcde",
         "royalty_bps": 250,
         "reputation_gate": "bronze"
       }
@@ -36,7 +37,8 @@
         "curve_type": "exponential",
         "curve_params": { "base_price": 500, "growth_factor_ppm": 1001000 },
         "graduation_trigger": { "type": "block_height", "value": 6200000 },
-        "creator_address": "DCreatorAddressHere1234567890abcde"
+        "creator_address": "DCreatorAddressHere1234567890abcde",
+        "treasury_address": "DTreasuryMultisigHere1234567890abcde"
       }
     },
     {
@@ -58,12 +60,13 @@
           "steepness_ppm": 5
         },
         "graduation_trigger": { "type": "market_cap_doge", "value": 1000000 },
-        "creator_address": "DCreatorAddressHere1234567890abcde"
+        "creator_address": "DCreatorAddressHere1234567890abcde",
+        "treasury_address": "DTreasuryMultisigHere1234567890abcde"
       }
     },
     {
       "id": "launch-invalid-ticker-lowercase",
-      "description": "Invalid: ticker contains lowercase letters — fails pattern ^[A-Z0-9]{2,8}$",
+      "description": "Invalid: ticker contains lowercase letters — fails pattern ^[A-Z0-9]{1,8}$",
       "schema": "schemas/launch.json",
       "expect": "fail",
       "payload": {
@@ -148,7 +151,7 @@
     },
     {
       "id": "set-ticker-lock-valid",
-      "description": "Valid ticker lock — runtime: ticker must not be in use; inscriber must have Silver Ð𝕏 tier",
+      "description": "Deprecated advisory ticker lock — must not block duplicate launch tickers",
       "schema": "schemas/set_ticker_lock.json",
       "expect": "pass",
       "payload": {

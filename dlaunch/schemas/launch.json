@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/jonheaven/dogenals/spec/protocols/dlaunch/schemas/launch.json",
-  "title": "ÐLaunch launch operation",
-  "description": "Creates a new ÐLaunch bonding curve project and locks curve parameters on-chain.",
+  "title": "ÐLaunch JSON launch request",
+  "description": "Creates a JSON-backed ÐLaunch bonding curve request for Treats / optional legacy lanes. Native Ðunes launches MUST use 0xD0 Dunestone launch-curve tags.",
   "type": "object",
   "required": ["p", "op", "ticker", "name", "max_supply", "curve_type", "curve_params", "graduation_trigger", "creator_address", "treasury_address"],
   "additionalProperties": true,
@@ -12,7 +12,7 @@
     "ticker": {
       "type": "string",
       "pattern": "^[A-Z0-9]{1,8}$",
-      "description": "Uppercase ticker; 1–8 chars; A–Z and 0–9 only (dunes lane: 2–8 A–Z only per spec §6.1)"
+      "description": "Uppercase display ticker; 1–8 chars; A–Z and 0–9 only. Display tickers may collide."
     },
     "name": {
       "type": "string",
@@ -65,12 +65,23 @@
     },
     "graduation_asset": {
       "type": "object",
-      "description": "Which metaprotocol receives graduated balances. Default lane is treats (ÐogeTreats / Black Doge).",
+      "description": "Which non-native/product lane receives graduated balances. Native Ðunes launches are not JSON launches.",
       "properties": {
         "lane": {
           "type": "string",
-          "enum": ["treats", "dunes", "drc-20"],
+          "enum": ["treats", "drc-20"],
           "default": "treats"
+        },
+        "dune_name": {
+          "type": ["string", "null"],
+          "minLength": 1,
+          "maxLength": 64,
+          "description": "Deprecated product-request hint. Native Ðunes launch metadata lives in 0xD0 Dunestone fields."
+        },
+        "dunes_etch_txid": {
+          "type": ["string", "null"],
+          "pattern": "^[0-9a-fA-F]{64}$",
+          "description": "Deprecated product-request hint. Native Ðunes identity is the launch etching txid / DuneId."
         },
         "treats_deploy_txid": {
           "type": ["string", "null"],

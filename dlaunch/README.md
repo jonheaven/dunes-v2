@@ -1,17 +1,19 @@
-# ÐLaunch
+# Ðunes Launch-Curve Mode
 
-**Protocol Marker:** `p: "Ð:LAUNCH"` (alias `dlaunch`)  
+**Native Encoding:** Ðunes `0xD0` Dunestone launch-curve tags
 **Display Name:** ÐLaunch  
-**Version:** 0.1  
+**Version:** 1.0
 **Status:** Launch Draft
 
 ## Overview
 
-ÐLaunch is the Dogenals **fair-launch machine** for Dogecoin L1: deterministic bonding curves, treasury reserve, no premine, on-chain buy/sell history, then graduation into a **token metaprotocol lane**.
+ÐLaunch is the product name for the Dogenals **fair-launch mode inside Ðunes**: deterministic bonding curves, treasury reserve, live buy/sell history, ÐA identity, then graduation into locked free-market liquidity.
 
-### Treats-first + CA identity
+### Ðunes default + ÐA identity
 
-New launches **default** to graduating into **ÐogeTreats** (`p:"dt"`). **Display tickers MAY collide** — canonical identity is **`launch_inscription_id`** (like a Solana CA). See [Treats IDENTITY](../treats/IDENTITY.md).
+Terminology: **Ðunes == Dunes v2**. Product copy says Ðunes; wire/indexer fields keep the stable `dunes` lane id and `DuneId` naming.
+
+New launches **default** to **Ðunes**. The real Ðune exists at `launch` time with `max_supply` assigned to curve inventory UTXOs, no open mint, and display metadata. Bought Ðunes are transferable immediately. **Display tickers and names MAY collide** — canonical identity is the etching txid / DuneId, the Dogecoin-native **ÐA** (like a Solana/pump.fun CA).
 
 Every launch **requires** a `treasury_address` (≠ `creator_address`) for bonding reserve, sell-back payouts, and Ð𝕏Ð LP seed at graduation.
 
@@ -19,8 +21,8 @@ Lanes (see spec §7.1.1):
 
 | `graduation_asset.lane` | Asset after graduate |
 |-------------------------|----------------------|
-| **`treats`** (default) | ÐogeTreats balances (`asset_id` = launch inscription id) |
-| `dunes` | Ðunes |
+| **`dunes`** (default) | Ðunes launch-native asset (`DuneId` derived from ÐA) |
+| `treats` | ÐogeTreats balances (`asset_id` = launch-derived id) |
 | `drc-20` | Inscription DRC-20 (legacy / optional market) |
 
 ## Lifecycle
@@ -29,7 +31,7 @@ Lanes (see spec §7.1.1):
 launch  →  buy / sell…  →  graduate  →  free market on chosen lane
 ```
 
-During bonding, curve supply is keyed by **launch inscription id**, not ticker alone.
+During bonding, buyers trade against the launch curve and receive real Ðune balances keyed by **ÐA**, not ticker alone. If two people launch `MONKCOOL`, both are valid; the ÐA decides which market a buy/sell targets.
 
 ## Flagship example
 
@@ -41,4 +43,4 @@ See [spec.md](./spec.md).
 
 ## Indexer
 
-Reference: dogex `/api/dlaunch/*` — prefer `?id=<launch_inscription_id>` over ticker-only lookups.
+Reference: dogex `/api/dlaunch/*`; native wallets should build Ðunes launch-curve Dunestones and route by ÐA / DuneId over ticker-only lookups.

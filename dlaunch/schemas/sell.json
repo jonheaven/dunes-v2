@@ -20,7 +20,7 @@
     },
     "launch_inscription_id": {
       "type": "string",
-      "description": "Optional canonical launch CA when ticker is ambiguous"
+      "description": "Optional canonical launch ÐA when ticker is ambiguous"
     }
   }
 }

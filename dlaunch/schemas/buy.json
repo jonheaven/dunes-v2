@@ -12,7 +12,11 @@
     "ticker": {
       "type": "string",
       "pattern": "^[A-Z0-9]{1,8}$",
-      "description": "Must match a launch in bonding state"
+      "description": "Display ticker. If more than one bonding launch matches, launch_inscription_id is required."
+    },
+    "launch_inscription_id": {
+      "type": "string",
+      "description": "Optional canonical launch ÐA; required when ticker is ambiguous"
     },
     "amount_doge": {
       "type": "integer",

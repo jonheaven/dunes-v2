@@ -1,4 +1,4 @@
-# Dunes Technical Specification
+# Ðunes Technical Specification
 
 **Status:** Active | **Inspired by:** Bitcoin Runes
 
@@ -6,7 +6,7 @@
 
 ## 1. Overview
 
-Dunes is a UTXO-native fungible token protocol for Dogecoin. Token balances are bound directly to transaction outputs (UTXOs). When a UTXO is spent, its associated Dune balances are redistributed across the new transaction's outputs according to the protocol message encoded in the transaction's `OP_RETURN` output.
+Ðunes is a UTXO-native fungible token protocol for Dogecoin. Token balances are bound directly to transaction outputs (UTXOs). When a UTXO is spent, its associated Ðune balances are redistributed across the new transaction's outputs according to the protocol message encoded in the transaction's `OP_RETURN` output.
 
 This specification is a working draft aligned with the Dogecoin implementation of Runes-style UTXO token binding. Requirements use RFC 2119 keywords: MUST, SHOULD, MAY.
 
@@ -14,17 +14,17 @@ This specification is a working draft aligned with the Dogecoin implementation o
 
 ## 2. Protocol Identification
 
-A Dunes protocol message (called a **Dunestone**) is an `OP_RETURN` output whose **second opcode** is `OP_PUSHNUM_13` (`0x5d`). This matches Bitcoin Runes / wonky-dogeord / **dogex** / **dojak** production wire format.
+A Ðunes protocol message (called a **Dunestone**) is an `OP_RETURN` output using the Dogecoin-native `0xD0` magic and version byte.
 
-> **Normative implementations:** `dogex/src/dunes.rs` (`Dunestone::decipher`), `dojak` `packages/dojakweb/src/lib/dunestone.ts`. Do **not** invent alternate magics (`0x44` / `"D"`) — that is non-conforming archaeology.
+> **Normative implementations:** `dogex/src/dunes.rs` (`Dunestone::decipher`), `dojak` `packages/dojakweb/src/lib/dunestone.ts`.
 
 Indexers MUST scan transaction outputs for:
 
 ```
-OP_RETURN (0x6a)  OP_PUSHNUM_13 (0x5d)  [push payload…]
+OP_RETURN (0x6a)  <push 0xD0>  <push 0x02>  [push payload...]
 ```
 
-The **first** such output is the Dunestone. Subsequent matching outputs in the same transaction are ignored. Transactions with no matching output MUST be ignored by the Dunes indexer.
+The **first** such output is the Dunestone. Subsequent matching outputs in the same transaction are ignored. Transactions with no matching output MUST be ignored by the Ðunes indexer. Archive indexers MAY optionally parse wonky-era `OP_PUSHNUM_13` Dunes history, but greenfield Ðunes consensus uses `0xD0`.
 
 ---
 
@@ -34,13 +34,14 @@ The **first** such output is the Dunestone. Subsequent matching outputs in the s
 
 ```
 OP_RETURN       (0x6A)
-OP_PUSHNUM_13   (0x5D)   ← magic — identifies this as a Dunestone
-<push payload>           ← LEB128-encoded tag/value stream (may be empty)
+<push 0xD0>              <- Ðunes magic
+<push 0x02>              <- protocol version
+<push payload>           <- LEB128-encoded tag/value stream (may be empty)
 ```
 
 Dogecoin `OP_RETURN` size limits apply (≈83 bytes typical). Wallets MUST fail closed if the encoded dunestone exceeds the relay limit (cenotaph / non-standard risk).
 
-Payload bytes are the concatenation of all pushdata following `OP_PUSHNUM_13`. Non-push opcodes in the payload region cause a **cenotaph** (flaw: Opcode).
+Payload bytes are the concatenation of all pushdata following the magic and version pushes. Non-push opcodes in the payload region cause a **cenotaph** (flaw: Opcode).
 
 ### 3.2 Varint Encoding (LEB128 / little-endian base-128)
 
@@ -120,6 +121,22 @@ Even-numbered tags are **must-understand** — unknown even tags → cenotaph. O
 | 18 | OffsetEnd | Mint end offset from etch height |
 | 20 | Mint | **Repeated twice**: block, then tx of Dune ID to mint |
 | 22 | Pointer | Default output for unallocated balances |
+| 46 | LaunchCurveOp | `1=launch`, `2=buy`, `3=sell`, `4=graduate` |
+| 48 | LaunchCurveTarget | Repeated twice for target DuneId block, tx; absent on launch etch |
+| 50 | LaunchCurveMaxSupply | Total supply assigned to curve inventory on launch |
+| 52 | LaunchCurveType | `1=linear`, `2=exponential`, `3=sigmoid` |
+| 54 | LaunchCurveBasePrice | Base price in koinu |
+| 56 | LaunchCurveSlope | Curve slope/coefficient |
+| 58 | LaunchCurveGraduationSupply | Bought supply threshold that triggers graduation |
+| 60 | LaunchCurveCreatorFeeBps | Creator fee share of each buy, basis points |
+| 62 | LaunchCurveOutput | Buyer output index for buy; seller/output hint for sell |
+| 64 | LaunchCurveMinTokensOut | Slippage guard for buy |
+| 66 | LaunchCurveMinDogeOut | Slippage guard for sell |
+| 68 | LaunchCurveMetadata | Optional compact metadata hash/pointer |
+| 70 | LaunchCurveCreatorOutput | Launch tx output containing creator fee address |
+| 72 | LaunchCurveTreasuryOutput | Launch treasury/inventory output; sell return output |
+| 74 | LaunchCurveDogeIn | Buy amount in koinu |
+| 76 | LaunchCurveTokenAmount | Sell amount in smallest Ðune units |
 | 126 | Cenotaph | Forces burn treatment |
 | 127 | Nop | Ignored |
 
@@ -197,6 +214,21 @@ for e in sorted_edicts:
 - `amount = 0`: all remaining of this Dune to `output`
 - `output == n_outputs`: pointer / burn edge case — wallets MUST warn (accidental burn risk)
 - Remaining unallocated after edicts → pointer output if set, else first non-OP_RETURN; **cenotaph burns all**
+
+### 3.9 Launch-Curve Mode
+
+Launch-curve mode is ÐLaunch inside Ðunes. A launch transaction MUST:
+
+- etch the real Ðune in the same Dunestone,
+- set `LaunchCurveOp = 1`,
+- set `Premine = LaunchCurveMaxSupply`,
+- allocate that premine to curve inventory outputs using normal edict/pointer rules,
+- declare creator and treasury outputs so full nodes can verify later payment splits,
+- omit open mint terms unless a future version explicitly defines locked/open hybrid launches.
+
+During bonding, buys and sells are native Ðunes transactions against the curve venue. A buy declares `LaunchCurveDogeIn` and includes an edict moving real Ðunes from curve inventory to the buyer output. A sell declares `LaunchCurveTokenAmount`, spends real Ðune inputs, and includes an edict moving sold Ðunes back to treasury/inventory. Bought units are ordinary transferable Ðune UTXO balances immediately. Graduation (`LaunchCurveOp = 4`) closes curve buy/sell and migrates remaining treasury DOGE plus unsold inventory into locked DOGE/Ðune liquidity. It does not create a new token and does not unlock previously fake balances.
+
+Display tickers and display names MAY collide. Canonical identity is the ÐA: the etching txid and/or DuneId (`block:tx`).
 ---
 
 ## 3. Key Terms
@@ -221,7 +253,9 @@ Dune names use a base-26 encoding system:
 - Minimum length: Enforced by an unlock schedule (shorter names unlock over time)
 - Examples: `UNCOMMON•GOODS`, `DOGECOIN•MEME`, `WOW`
 
-The name uniqueness check MUST strip separators before comparison. `WOW`, `W•OW`, and `WO•W` are all the same name.
+For ordinary non-launch etches, the name uniqueness check MUST strip separators before comparison. `WOW`, `W•OW`, and `WO•W` are all the same name.
+
+For launch-curve etches (`LaunchCurveOp=1`), the name and ticker are duplicate-friendly display metadata. They MAY collide with other launches. The canonical identity is the ÐA / DuneId, so two separate `MONKCOOL` launches are distinct assets and markets even if their display labels match.
 
 ---
 
