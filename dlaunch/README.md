@@ -17,6 +17,8 @@ New launches **default** to **Ðunes**. The real Ðune exists at `launch` time w
 
 Every launch **requires** a `treasury_address` (≠ `creator_address`) for bonding reserve, sell-back payouts, and Ð𝕏Ð LP seed at graduation.
 
+Because the curve inventory and reserve are real UTXOs, buys and sells are normally co-signed PSBT jobs. A buy combines buyer DOGE inputs with treasury-owned Ðune inventory inputs; a sell combines seller-owned Ðune inputs with treasury DOGE payout inputs. dogex updates live chart/accounting only after the final signed transaction lands and passes native 0xD0 validation.
+
 Lanes (see spec §7.1.1):
 
 | `graduation_asset.lane` | Asset after graduate |
@@ -31,7 +33,7 @@ Lanes (see spec §7.1.1):
 launch  →  buy / sell…  →  graduate  →  free market on chosen lane
 ```
 
-During bonding, buyers trade against the launch curve and receive real Ðune balances keyed by **ÐA**, not ticker alone. If two people launch `MONKCOOL`, both are valid; the ÐA decides which market a buy/sell targets.
+During bonding, buyers trade against the launch curve and receive real Ðune balances keyed by **ÐA**, not ticker alone. If two people launch `MONKCOOL`, both are valid; the ÐA decides which market a buy/sell targets. Quotes are just quotes; balances and chart candles come from confirmed native curve transactions.
 
 ## Flagship example
 

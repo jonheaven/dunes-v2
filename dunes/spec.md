@@ -226,7 +226,9 @@ Launch-curve mode is ÐLaunch inside Ðunes. A launch transaction MUST:
 - declare creator and treasury outputs so full nodes can verify later payment splits,
 - omit open mint terms unless a future version explicitly defines locked/open hybrid launches.
 
-During bonding, buys and sells are native Ðunes transactions against the curve venue. A buy declares `LaunchCurveDogeIn` and includes an edict moving real Ðunes from curve inventory to the buyer output. A sell declares `LaunchCurveTokenAmount`, spends real Ðune inputs, and includes an edict moving sold Ðunes back to treasury/inventory. Bought units are ordinary transferable Ðune UTXO balances immediately. Graduation (`LaunchCurveOp = 4`) closes curve buy/sell and migrates remaining treasury DOGE plus unsold inventory into locked DOGE/Ðune liquidity. It does not create a new token and does not unlock previously fake balances.
+During bonding, buys and sells are native Ðunes transactions against the curve venue. A buy declares `LaunchCurveDogeIn`, pays the creator/treasury split, spends enough real Ðune inputs from the curve inventory owner, and includes an edict moving those Ðunes to the buyer output. A sell declares `LaunchCurveTokenAmount`, spends real seller-owned Ðune inputs, pays the seller from treasury reserve inputs, and includes an edict moving sold Ðunes back to treasury/inventory. Bought units are ordinary transferable Ðune UTXO balances immediately. Graduation (`LaunchCurveOp = 4`) closes curve buy/sell and migrates remaining treasury DOGE plus unsold inventory into locked DOGE/Ðune liquidity. It does not create a new token and does not unlock previously fake balances.
+
+Because curve inventory and reserve funds are real UTXOs, public buys and sells are normally co-signed PSBT/jobs: user wallet inputs plus treasury/launchpad inputs in one final transaction. Indexers update chart state only after the fully signed transaction lands and passes the owner/payment/edict checks.
 
 Display tickers and display names MAY collide. Canonical identity is the ÐA: the etching txid and/or DuneId (`block:tx`).
 ---

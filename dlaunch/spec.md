@@ -327,8 +327,11 @@ Purchases tokens during the bonding curve phase. The buyer pays DOGE in the same
 5. The computed token amount (floor of `LaunchCurveDogeIn / current_unit_price`) MUST be ≥ 1.
 6. The total sold supply after this buy MUST NOT exceed `max_supply`.
 7. The transaction MUST include an edict transferring at least the computed token amount of `LaunchCurveTarget` to `LaunchCurveOutput`. `amount=0` means "all remaining" under normal Ðunes edict rules and is valid only if it covers the computed amount.
+8. The transaction MUST spend enough real `LaunchCurveTarget` Ðune inputs from the current curve inventory owner (`treasury_address`) to cover the computed token amount. Indexers MUST reject buy accounting if the input-side Ðune balance or owner cannot be verified, even when the edict claims the amount.
 
-**Token credit:** The token transfer is the ordinary Ðunes UTXO result of the edict. Indexers additionally record curve accounting/chart state: `sold_supply`, buyer curve balance, `treasury_raised_koinu`, `creator_fees_koinu`, and trade events. The `current_unit_price` is computed at the supply level at the START of this transaction (pre-buy supply). Partial koinu refunds are not protocol-enforced; buyers should size orders to avoid overpayment.
+**Token credit:** The token transfer is the ordinary Ðunes UTXO result of spending treasury inventory input(s) and assigning the buyer output by edict. Indexers additionally record curve accounting/chart state: `sold_supply`, buyer curve balance, `treasury_raised_koinu`, `creator_fees_koinu`, and trade events. The `current_unit_price` is computed at the supply level at the START of this transaction (pre-buy supply). Partial koinu refunds are not protocol-enforced; buyers should size orders to avoid overpayment.
+
+**Wallet flow:** A public buy is normally a co-signed PSBT/job: the buyer signs DOGE funding inputs, and the treasury/launchpad signs the curve-inventory Ðune input. The final transaction is broadcast only after the payment split, owner check, and edict rules are all satisfied. Wallets MUST NOT show chart fills or curve balances from unsigned quotes.
 
 **Native tag sketch:**
 
@@ -359,11 +362,13 @@ Sells real Ðunes back into the curve treasury during the bonding phase.
 **Validation:**
 
 1. Launch MUST be in `bonding`.
-2. The transaction MUST spend enough real Ðune inputs for `LaunchCurveTarget` to cover `LaunchCurveTokenAmount`.
+2. The transaction MUST spend enough real Ðune inputs for `LaunchCurveTarget` from the seller address implied by `LaunchCurveOutput` to cover `LaunchCurveTokenAmount`.
 3. Let `unit = unit_price(supply_before_sell)` and `doge_out = LaunchCurveTokenAmount * unit` (saturating). `doge_out` MUST NOT exceed remaining `treasury_raised_koinu` accounting.
 4. The transaction MUST include a DOGE output of at least `doge_out` koinu to the seller payout output.
 5. The transaction MUST include an edict returning at least `LaunchCurveTokenAmount` of `LaunchCurveTarget` to `LaunchCurveTreasuryOutput`.
 6. Indexers MUST reduce `sold_supply` by `LaunchCurveTokenAmount`, subtract `doge_out` from `treasury_raised_koinu`, and update chart/holder accounting.
+
+**Wallet flow:** A public sell is normally a co-signed PSBT/job: the seller signs the Ðune input being sold, and the treasury/launchpad signs DOGE reserve input(s) for the payout. The final transaction is accepted only when the seller-owned Ðune spend, treasury return edict, and same-transaction DOGE payout are all valid.
 
 **Native tag sketch:**
 
@@ -406,6 +411,8 @@ Triggers graduation of a launch that has met its graduation conditions. Any addr
 5. **Graduate migrate:** Register (or update) a Ð𝕏Ð DOGE/asset pool for this launch. Seed DOGE reserve from `treasury_raised_koinu`. For Ðunes, seed token reserve from unsold curve inventory (`max_supply - sold_supply`) unless the launch declares a stricter seed fraction. Mark LP as **protocol-locked** (`lp_locked=true`) — shares MUST NOT be claimable/removable by the creator as a dump vector. Prefer burning LP in the index sense (Uniswap-v2 MINIMUM_LIQUIDITY style lock of the migrate mint).
 
 **Two-layer truth:** The asset is real and transferable from launch. Bonding is the first market venue; graduation closes that curve venue and opens locked free-market liquidity for the same ÐA / DuneId. See `docs/DLAUNCH_TWO_LAYER_TRUTH.md`.
+
+**Migration signing:** The `graduate` Dunestone is the permissionless venue-close marker once the trigger is met. Actual DOGE/Ðune pool seeding spends treasury DOGE and unsold curve inventory, so production migration is also a treasury-signed PSBT/job. Indexers MUST keep the ÐA / DuneId unchanged and MUST NOT mint a second copy of bought supply at graduation.
 
 #### 7.3.1 Bonding phase (Ðunes lane)
 
