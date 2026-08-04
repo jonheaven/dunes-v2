@@ -29,25 +29,33 @@ Both flagships SHOULD use **magic 0xD0** + **version 0x02**.
 
 ## 2. THE•WHITE•DOGE (liquidity + come-home)
 
+### Instant market (recommended — day-1 chart)
+
 | Field | Value |
 | --- | --- |
 | Spaced name | `THE•WHITE•DOGE` |
 | Letters | `THEWHITEDOGE` |
 | Spacers | **132** (bits 2 + 7) |
-| Name u128 | filled by encoder |
 | Magic | **0xD0** |
 | Version | **0x02** |
 | Symbol | `🐕` |
 | Divisibility | **0** |
-| Premine | **42_069_000** (~10% — LP + come-home + treasury) |
-| Mint amount | **420** |
-| Mint cap | **901_479** → open mint ≈ 378.6M |
-| ≈ Max supply | **420_690_180** (meme number) |
+| Premine | **420_690_180** (full supply) |
+| Open mint | **OFF** |
 | Turbo | **true** |
 | First pool | DOGE / THE•WHITE•DOGE |
-| Purpose | Liquidity magnet + come-home rewards |
+| Purpose | Liquidity magnet + come-home + **instant chart** |
 
-**UI:** Enable **both** Premine and Open mint (independent toggles) for direct etch. Native Ðunes launch-curve mode etches the asset inside the launch transaction instead.
+Operator runbook: [docs/WHITE_DOGE_INSTANT_MARKET.md](../../../docs/WHITE_DOGE_INSTANT_MARKET.md).
+
+### Classic free-mint race (optional)
+
+| Premine | **42_069_000** (~10%) |
+| Mint amount | **420** |
+| Mint cap | **901_479** |
+| ≈ Max supply | **420_690_180** |
+
+Do **not** use classic if you want a tradeable pool on day one (free mint undercuts the market).
 
 ---
 
