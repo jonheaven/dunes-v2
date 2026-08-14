@@ -229,6 +229,7 @@ During bonding, buys and sells are native Ðunes transactions against the curve 
 Because curve inventory and reserve funds are real UTXOs, public buys and sells are normally co-signed PSBT/jobs: user wallet inputs plus treasury/launchpad inputs in one final transaction. Indexers update chart state only after the fully signed transaction lands and passes the owner/payment/edict checks.
 
 Display tickers and display names MAY collide. Canonical identity is the ÐA: the etching txid and/or DuneId (`block:tx`).
+
 ---
 
 ## 3. Key Terms
@@ -245,6 +246,15 @@ Display tickers and display names MAY collide. Canonical identity is the ÐA: th
 ---
 
 ## 4. Dune Names
+
+Ðunes has **two identity lanes** on the same `0xD0` magic. Every etch receives a DuneId; that unique address does **not** make a unique-name etch a ÐLaunch ÐA.
+
+| Unique etch (`0x02`) | ÐLaunch curve (`0x03`) |
+| --- | --- |
+| Letters are one-of-one FCFS. Lookup by name. DuneId is the unique address of that **named** asset (**THE•WHITE•DOGE** = `6324238:6`). | Letters are display and MAY collide. Lookup by **ÐA** (`DuneId` / etch txid). |
+| Second unique etch of the same letters is invalid | Two launches with the same display name are two assets |
+
+**THE•WHITE•DOGE MUST NOT be treated as a collidable ÐLaunch.** Instant market is unique etch + DXD.
 
 Dune names use a base-26 encoding system:
 
@@ -288,7 +298,7 @@ If a Dune has open mint terms, anyone can mint it:
 
 ### MUST rules
 
-- `ETCH-001`: The name MUST be unique. If a Dune with the same normalized name already exists, the etch is invalid.
+- `ETCH-001`: For unique-name etches (no `LaunchCurveOp=launch`), the normalized name MUST be unique. If a unique-name Dune with the same letters already exists, the etch is invalid. Launch-curve etches are exempt; their identity is the ÐA.
 - `ETCH-002`: The minimum name length for a given block height is enforced by a difficulty schedule. Names shorter than the allowed minimum for the current block MUST be rejected.
 - `ETCH-003`: Premine amounts, if specified, are allocated to the outputs of the etching transaction according to the edicts in the same transaction.
 - `ETCH-004`: A Dune without mint terms and without a premine has zero supply and is effectively unspendable.
@@ -394,7 +404,7 @@ A compliant Dunes indexer MUST:
 - [ ] Detect Dunes protocol messages via magic number in OP_RETURN
 - [ ] Maintain a UTXO → Dune balance map
 - [ ] Process etch, mint, and edict operations in canonical order
-- [ ] Enforce Dune name uniqueness and difficulty schedule
+- [ ] Enforce unique-name FCFS (and skip uniqueness for launch-curve ÐA etches) plus difficulty / burn-to-etch
 - [ ] Enforce mint terms (cap, height range)
 - [ ] Apply edicts to redirect balances to outputs
 - [ ] Burn unallocated balances (not assign to default unless specified)

@@ -31,7 +31,15 @@ Wonky `"D"` is a **different protocol**, not a misspelled Ðunes. We do **not** 
 
 ### Etch (Deploy)
 
-Creates a new Ðune with name, supply, divisibility, optional open mint. Unique names pay a same-tx DOGE burn when shorter than 12 letters. Launch-curve etches skip the burn (ÐA identity).
+Creates a new Ðune with name, supply, divisibility, optional open mint.
+
+**Two identity lanes (same `0xD0`):**
+
+| Unique etch (`0x02`) | ÐLaunch (`0x03`) |
+| --- | --- |
+| One-of-one FCFS letters + unique DuneId. Short names pay a same-tx DOGE burn. **THE•WHITE•DOGE** is this lane (`6324238:6`) — not a curve. | Display ticker MAY collide. You look up by **ÐA** (`DuneId` / etch txid). No uniqueness burn. |
+
+Maximalists get immutable tickers. Pioneers get any ticker from a generic address. Same UTXO asset either way.
 
 ### Mint
 

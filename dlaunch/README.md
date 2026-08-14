@@ -15,6 +15,8 @@ Terminology: **Ðunes** is the `0xD0` product lane. Product copy says Ðunes; wi
 
 New launches **default** to **Ðunes**. The real Ðune exists at `launch` time with `max_supply` assigned to curve inventory UTXOs, no open mint, and display metadata. Bought Ðunes are transferable immediately. **Display tickers and names MAY collide** — canonical identity is the etching txid / DuneId, the Dogecoin-native **ÐA** (like a Solana/pump.fun CA).
 
+This is **not** how unique-name etches work. **THE•WHITE•DOGE** is an `0x02` unique etch (`6324238:6`): one-of-one letters, unique address, DXD pool — not a curve, not a collidable ÐA.
+
 Every launch **requires** a `treasury_address` (≠ `creator_address`) for bonding reserve, sell-back payouts, and Ð𝕏Ð LP seed at graduation.
 
 Because the curve inventory and reserve are real UTXOs, buys and sells are normally co-signed PSBT jobs. A buy combines buyer DOGE inputs with treasury-owned Ðune inventory inputs; a sell combines seller-owned Ðune inputs with treasury DOGE payout inputs. dogex updates live chart/accounting only after the final signed transaction lands and passes native 0xD0 validation.

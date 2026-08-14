@@ -38,6 +38,8 @@ Both flagships SHOULD use **magic 0xD0**. Simple etches use version **0x02** (WH
 | Spacers | **132** (bits 2 + 7) |
 | Magic | **0xD0** |
 | Version | **0x02** |
+| Identity | **Unique-name lane** — one-of-one letters. **Not** ÐLaunch. **Not** collidable. |
+| DuneId | **`6324238:6`** — unique address for this named etch (not a bonding-launch ÐA) |
 | Symbol | `🐕` |
 | Divisibility | **0** |
 | Premine | **420_690_180** (full supply) |
