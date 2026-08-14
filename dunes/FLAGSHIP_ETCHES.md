@@ -3,7 +3,7 @@
 **Locked canon** — matches Dojak presets + [docs/ETCH_READY.md](../../../docs/ETCH_READY.md).  
 Do **not** invent alternate premine/supply at etch time.
 
-Both flagships SHOULD use **magic 0xD0** + **version 0x02**.
+Both flagships SHOULD use **magic 0xD0**. Simple etches use version **0x02** (WHITE already on chain). New ÐLaunch txs use **0x03**.
 
 ---
 
@@ -72,7 +72,7 @@ Deploy presets load supply/mint terms; encoding SHOULD prefer **v2 0xD0** for ne
 
 ## dogex
 
-Index both OP_13 (v1) and 0xD0 (v2). Query:
+Index `0xD0` only by default. Query:
 
 ```text
 GET /api/dunes/dune/DOGENALSOVERDOGINALS

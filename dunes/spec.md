@@ -21,10 +21,10 @@ A Ðunes protocol message (called a **Dunestone**) is an `OP_RETURN` output usin
 Indexers MUST scan transaction outputs for:
 
 ```
-OP_RETURN (0x6a)  <push 0xD0>  <push 0x02>  [push payload...]
+OP_RETURN (0x6a)  <push 0xD0>  <push version>  [push payload...]
 ```
 
-The **first** such output is the Dunestone. Subsequent matching outputs in the same transaction are ignored. Transactions with no matching output MUST be ignored by the Ðunes indexer. Archive indexers MAY optionally parse wonky-era `OP_PUSHNUM_13` Dunes history, but greenfield Ðunes consensus uses `0xD0`.
+Version **`0x02`**: simple etch / mint / edict (flagships). Version **`0x03`**: compact ÐLaunch tags. Archive indexers MAY optionally parse OP_13; they MUST NOT treat wonky `"D"` (`0x44`) as Ðunes. Greenfield uses `0xD0` only.
 
 ---
 
@@ -35,7 +35,7 @@ The **first** such output is the Dunestone. Subsequent matching outputs in the s
 ```
 OP_RETURN       (0x6A)
 <push 0xD0>              <- Ðunes magic
-<push 0x02>              <- protocol version
+<push version>           <- 0x02 simple · 0x03 compact launch-curve
 <push payload>           <- LEB128-encoded tag/value stream (may be empty)
 ```
 
@@ -121,24 +121,22 @@ Even-numbered tags are **must-understand** — unknown even tags → cenotaph. O
 | 18 | OffsetEnd | Mint end offset from etch height |
 | 20 | Mint | **Repeated twice**: block, then tx of Dune ID to mint |
 | 22 | Pointer | Default output for unallocated balances |
-| 46 | LaunchCurveOp | `1=launch`, `2=buy`, `3=sell`, `4=graduate` |
-| 48 | LaunchCurveTarget | Repeated twice for target DuneId block, tx; absent on launch etch |
-| 50 | LaunchCurveMaxSupply | Total supply assigned to curve inventory on launch |
-| 52 | LaunchCurveType | `1=linear`, `2=exponential`, `3=sigmoid` |
-| 54 | LaunchCurveBasePrice | Base price in koinu |
-| 56 | LaunchCurveSlope | Curve slope/coefficient |
-| 58 | LaunchCurveGraduationSupply | Bought supply threshold that triggers graduation |
-| 60 | LaunchCurveCreatorFeeBps | Creator fee share of each buy, basis points |
-| 62 | LaunchCurveOutput | Buyer output index for buy; seller/output hint for sell |
-| 64 | LaunchCurveMinTokensOut | Slippage guard for buy |
-| 66 | LaunchCurveMinDogeOut | Slippage guard for sell |
-| 68 | LaunchCurveMetadata | Optional compact metadata hash/pointer |
-| 70 | LaunchCurveCreatorOutput | Launch tx output containing creator fee address |
-| 72 | LaunchCurveTreasuryOutput | Launch treasury/inventory output; sell return output |
-| 74 | LaunchCurveDogeIn | Buy amount in koinu |
-| 76 | LaunchCurveTokenAmount | Sell amount in smallest Ðune units |
+| 24 | Version | Echo of header version |
+| 34 | Parent | Parent DuneId — two consecutive values: block, tx |
+| 46 | LaunchPacked (`≥ 0x03`) / LaunchCurveOp (`0x02`) | See [V2.md](V2.md) §2.3–2.4 |
+| 48 | LaunchTarget | Repeated twice: DuneId block, tx (omit on launch etch) |
+| 50 | LaunchAmount (`≥ 0x03`) | launch: base_price · buy: doge_in · sell: token_amount |
+| 52 | LaunchAux (`≥ 0x03`) | launch: slope · buy: min_tokens_out · sell: min_doge_out |
+| 54 | LaunchGraduation (`≥ 0x03`) | launch graduation supply (default = premine) |
+| 46–76 | Verbose launch-curve | **`version == 2` decode only** — do not encode on new txs |
 | 126 | Cenotaph | Forces burn treatment |
 | 127 | Nop | Ignored |
+
+Tags **26, 28, 30, 32, 36, 38, 40, 42, 44** are **not** whitelisted. Presence → cenotaph. Pools are DXD; programmable is Ðalkanes.
+
+### 3.4.1 Unique-name burn-to-etch
+
+Unique FCFS etches (no launch-curve packed/op) MUST include same-tx OP_RETURN value ≥ `(12 - letter_len)² × 10 DOGE` when `letter_len < 12` (0 otherwise). Launch-curve etches skip this. See [V2.md](V2.md) §3.
 
 ### 3.5 Flags Field
 
@@ -176,7 +174,7 @@ def encode_dune_name(name: str) -> int:
 **Spacers:** Tag 3 bitmask — bit *N* set → `•` after character index *N*.  
 Example: `THE•BLACK•DOGE` → letters `THEBLACKDOGE`, spacers bits **2** and **7** (`0b10000100` = 132).
 
-**Difficulty schedule (mainnet):** from Dune genesis height `5_084_000`, minimum name length ramps from 12 → 1 character (~17 280 blocks per step). At Dogenals Era 2 genesis (`6_142_069`) all lengths are unlocked. See dogex `Dune::minimum_at_height`.
+**Difficulty schedule (mainnet):** from Dune genesis height `5_084_000`, minimum name length ramps from 12 → 1 character (~17 280 blocks per step). At Dogenals Era 2 genesis (`6_142_069`) all lengths are unlocked. Unique etches then pay **burn-to-etch** instead of a length lock. See dogex `Dune::minimum_at_height` and `unique_etch_burn_koinu`.
 
 ### 3.7 Dune ID
 
@@ -294,6 +292,7 @@ If a Dune has open mint terms, anyone can mint it:
 - `ETCH-002`: The minimum name length for a given block height is enforced by a difficulty schedule. Names shorter than the allowed minimum for the current block MUST be rejected.
 - `ETCH-003`: Premine amounts, if specified, are allocated to the outputs of the etching transaction according to the edicts in the same transaction.
 - `ETCH-004`: A Dune without mint terms and without a premine has zero supply and is effectively unspendable.
+- `ETCH-005`: Unique-name etches with letter length < 12 MUST attach a same-tx OP_RETURN DOGE burn per [V2.md](V2.md) §3. Launch-curve etches MUST NOT be required to burn.
 
 ---
 

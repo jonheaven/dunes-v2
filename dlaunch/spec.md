@@ -24,11 +24,11 @@ Bonding DOGE does **not** all go to the creator. Each `buy` splits payment in th
 
 `sell` pays the seller from the treasury (same-tx). At graduation, treasury DOGE migrates into a Ð𝕏Ð pool and LP is protocol-locked (burned/unclaimable). Creators continue to earn via `royalty_bps` (ÐMP) and optional DXD creator fee share — not by taking the full bonding vault.
 
-**Custody:** `treasury_address` MUST differ from `creator_address`. Indexers never hold keys. Launchers SHOULD use multisig/cold for the treasury. Protocol enforcement is same-tx output verification (inscription-native).
+**Custody:** `treasury_address` MUST differ from `creator_address`. Indexers never hold keys. Launchers SHOULD use multisig/cold for the treasury. Protocol enforcement is same-tx output verification **plus treasury co-sign** — Dogecoin has no CTV; this is a venue hot key + indexer rules, not a Core covenant.
 
 ### 1.1 Ðunes first, Treats trench second
 
-Terminology: **Ðunes == Dunes v2**. `Ðunes` is the Dogecoin-native name for the Dunes v2 upgrade; `dunes` remains the stable JSON lane id and `DuneId` remains the indexer asset-id term.
+Terminology: **Ðunes** is the `0xD0` product lane. `dunes` remains the stable JSON lane id and `DuneId` remains the indexer asset-id term. Wonky `"D"` and OP_13 are other dialects — not this protocol.
 
 The Dogenals era prioritizes **Ðunes** for serious, long-lived launches: UTXO-native assets, ÐA-style launch identity, immediate bonding charts, launch-time asset creation, and no pretend token before graduation.
 
@@ -109,31 +109,26 @@ DRC-20 remains available only as a legacy compatibility lane. New launchpad prod
 Canonical script shape:
 
 ```text
-OP_RETURN <0xD0> <0x02> <LEB128 tag/value payload>
+OP_RETURN <0xD0> <0x03> <LEB128 compact launch-curve payload>
 ```
 
-The launch-curve extension uses even, must-understand tags in the Ðunes tag space. Indexers that do not understand these tags MUST cenotaph/reject the operation rather than partially applying it.
+Version **`0x03`** is required for **new** ÐLaunch txs (Dogecoin `OP_RETURN` is 83 bytes). Compact tags:
 
 | Tag | Name | Meaning |
 | --- | --- | --- |
-| 46 | LaunchCurveOp | `1=launch`, `2=buy`, `3=sell`, `4=graduate` |
-| 48 | LaunchCurveTarget | Repeated twice for target `DuneId` block, tx; absent on launch etch |
-| 50 | LaunchCurveMaxSupply | Total supply reserved to curve inventory on launch |
-| 52 | LaunchCurveType | `1=linear`, `2=exponential`, `3=sigmoid` |
-| 54 | LaunchCurveBasePrice | Base price in koinu |
-| 56 | LaunchCurveSlope | Curve slope / coefficient |
-| 58 | LaunchCurveGraduationSupply | Bought supply that triggers graduation |
-| 60 | LaunchCurveCreatorFeeBps | Creator fee share of each buy, basis points |
-| 62 | LaunchCurveOutput | Buyer output index for buy; seller/output hint for sell |
-| 64 | LaunchCurveMinTokensOut | Slippage guard for buy |
-| 66 | LaunchCurveMinDogeOut | Slippage guard for sell |
-| 68 | LaunchCurveMetadata | Optional compact metadata hash/pointer |
-| 70 | LaunchCurveCreatorOutput | Launch tx output containing creator fee address |
-| 72 | LaunchCurveTreasuryOutput | Launch treasury/inventory output; sell return output |
-| 74 | LaunchCurveDogeIn | Buy amount in koinu |
-| 76 | LaunchCurveTokenAmount | Sell amount in smallest Ðune units |
+| 46 | LaunchPacked | Bitfield: op, curve_type, fee_bps, output, creator_out, treasury_out — [V2.md](../dunes/V2.md) §2.3 |
+| 48 | LaunchTarget | Repeated twice: `DuneId` block, tx; absent on launch etch |
+| 50 | LaunchAmount | launch: base_price · buy: doge_in · sell: token_amount |
+| 52 | LaunchAux | launch: slope · buy: min_tokens_out · sell: min_doge_out |
+| 54 | LaunchGraduation | launch graduation supply (default = premine) |
 
-Rich project metadata, images, websites, and social links SHOULD live in ÐMS or ordinary inscriptions referenced by `LaunchCurveMetadata`. They are display metadata only; launch economics are determined by the Dunestone and DOGE/Ðune UTXO movements. Product APIs MAY accept JSON request bodies to build these transactions, but consensus launch state is the native Dunestone, not a JSON launch inscription.
+`max_supply` is the etching **premine**. Creator/treasury outputs default to **1** and **2**.
+
+Verbose tags 46–76 still **decode** on header version `0x02` only (already-broadcast txs). Wallets MUST encode compact `0x03`.
+
+Rich project metadata SHOULD live in ÐMS or ordinary inscriptions. Product APIs MAY accept JSON request bodies to **build** these transactions; consensus launch state is the native Dunestone, not a JSON launch inscription.
+
+**Co-sign trust:** Dogecoin has no CTV. Treasury is a hot key + indexer rules. Invalid curve txs are not credited; the key can still spend inventory as ordinary Ðunes if it ignores the venue. Graduation locks remaining inventory + reserve into DXD LP.
 
 ---
 
