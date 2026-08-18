@@ -1,7 +1,7 @@
 {
   "p": "dunes",
   "op": "deploy",
-  "tick": "BITS",
+  "tick": "DOGECOINBITS",
   "max": "0",
   "dec": "0",
   "dmt": true,

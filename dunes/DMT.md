@@ -1,8 +1,8 @@
 # Ðunes-native DMT — block claims as ordinary Ðune UTXOs
 
 **Status:** Normative (issuance path) · **Wire:** existing Ðunes `0xD0` + inscription sidecar  
-**Flagship:** `$BITS` (element `bits` / catalog id `11`)  
-**Naming:** Bitcoin TAP called the bits-element token `$NAT`. On Dogecoin the ticker is `$BITS`. Do not etch a `$NAT` Ðune.  
+**Flagship:** `DOGECOIN•BITS` (letters `DOGECOINBITS`, element `bits` / catalog id `11`)  
+**Naming:** Bitcoin TAP called the bits-element token `$NAT`. On Dogecoin the ticker is `DOGECOIN•BITS`. Protocol is ÐMT. Do not etch a `$NAT` Ðune.  
 **Does not change:** etch, open-mint, edicts, launch-curve, burn-to-etch, or any non-DMT Ðune
 
 ---
@@ -28,10 +28,10 @@ A JSON body with `"p":"dunes"` **never** etches, mints, or transfers a regular �
 
 ## 2. Etch (unchanged Ðunes)
 
-`$BITS` is a unique-name etch. Letters `BITS`. No premine. No open-mint terms.
+`DOGECOIN•BITS` is a unique-name etch. Letters `DOGECOINBITS` (12 — no name burn). No premine. No open-mint terms.
 
 ```
-OP_RETURN  0xD0  0x02  [Flags=Etching] [Dune=BITS] [Divisibility=0] [Symbol optional]
+OP_RETURN  0xD0  0x02  [Flags=Etching] [Dune=DOGECOINBITS] [Spacers=DOGECOIN•BITS] [Divisibility=0] [Symbol optional]
 ```
 
 Rules that already apply still apply: unique-name FCFS, burn-to-etch if `len < 12`, Era 2 length unlock, cenotaph on unknown even tags / unknown flag bits.
@@ -50,7 +50,7 @@ Inscribe (Doginals envelope, `application/json` or `text/plain`):
 {
   "p": "dunes",
   "op": "deploy",
-  "tick": "BITS",
+  "tick": "DOGECOINBITS",
   "max": "0",
   "dec": "0",
   "dmt": true,
@@ -63,14 +63,14 @@ Inscribe (Doginals envelope, `application/json` or `text/plain`):
 | `p` | yes | `"dunes"` |
 | `op` | yes | `"deploy"` |
 | `dmt` | yes | JSON `true` (boolean). Without this the inscription is ignored. |
-| `tick` | yes | Letters of an **already etched** unique Ðune (case-insensitive; `•` ignored). `$BITS` → `BITS`. |
+| `tick` | yes | Letters of an **already etched** unique Ðune (case-insensitive; `•` ignored). `DOGECOIN•BITS` → `DOGECOINBITS`. |
 | `elem` | yes | Inscription id of an accepted **element** (`p:"dmt" op:"element"`). |
 | `max` | no | `"0"` or omit — supply is claim-determined. |
 | `dec` | no | Informational; the Ðune’s divisibility is the etch’s. Prefer `"0"`. |
 | `parent` | no | Parent inscription id. If present, that inscription MUST already be indexed. |
 | `prv` | no | Opaque provenance string (ECDSA + salt). Stored; not required to validate a claim. |
-| `redirect_to` | no | `miner` \| `none`. **`$BITS` defaults to `miner`.** |
-| `redirect_height` | if miner | Inclusive height where public claims stop and coinbase credits begin. Default for `$BITS`: bind height + `678_830` (~15.7 months — calendar-equivalent of TAP `$NAT` public mint). |
+| `redirect_to` | no | `miner` \| `none`. **`DOGECOINBITS` defaults to `miner`.** |
+| `redirect_height` | if miner | Inclusive height where public claims stop and coinbase credits begin. Default for `DOGECOINBITS`: bind height + `678_830` (~15.7 months — calendar-equivalent of TAP `$NAT` public mint). |
 
 | Rule | Requirement |
 | --- | --- |
@@ -104,7 +104,7 @@ First valid `element` for a given `id` wins (`DMT-ELEM-001`).
 {
   "p": "dunes",
   "op": "dmt-claim",
-  "tick": "BITS",
+  "tick": "DOGECOINBITS",
   "blk": "6124069",
   "dep": "<element_inscription_id>"
 }
@@ -148,20 +148,20 @@ When bind has `redirect_to: "miner"` and the indexer is at height `h >= redirect
 | `DUNE-DMT-RED-001` | At index of block `h`, amount = `amount_for(element, h)` (same formula as a public claim). |
 | `DUNE-DMT-RED-002` | Split that amount across **coinbase outputs** in proportion to each output’s DOGE value (koinu). |
 | `DUNE-DMT-RED-003` | Denominator = sum of **all** coinbase output values, including `OP_RETURN`. |
-| `DUNE-DMT-RED-004` | Outputs that are not a standard addressable script receive no credit; their share is **burned** (`DuneEntry.burned`). Pools that want `$BITS` use P2PKH (or other mapped) outs. |
+| `DUNE-DMT-RED-004` | Outputs that are not a standard addressable script receive no credit; their share is **burned** (`DuneEntry.burned`). Pools that want `DOGECOIN•BITS` use P2PKH (or other mapped) outs. |
 | `DUNE-DMT-RED-005` | Each credited share is written to that coinbase **UTXO** as a normal Ðune balance. Later spends are edicts. |
 | `DUNE-DMT-RED-006` | Mark `(tick, h)` claimed (`to: "miner"`). Do not backfill blocks already indexed before the bind. |
 | `DUNE-DMT-RED-007` | Dogecoin’s permanent subsidy is unchanged. This is **not** “saving security as subsidy → 0.” It is extra miner-aligned issuance from the same header field the public just claimed. |
 
-`$BITS` tokenomics follow TAP `$NAT`, not a 2-week sprint. On Bitcoin, `dmt-nat` stayed publicly mintable from DMT support (`817705`) until miner rewards (`885588`) — `67_883` BTC blocks (~15.7 months). Then regular NAT mints are ignored and bits go to coinbase. We keep **Ðunes** as the ledger, **`$BITS` as the ticker** (Bitcoin’s name for this token was `$NAT`; we do not launch a Dogecoin `$NAT`), and the same **calendar length**: bind height + `678_830` Dogecoin blocks, then miner era.
+`DOGECOIN•BITS` tokenomics follow TAP `$NAT`, not a 2-week sprint. On Bitcoin, `dmt-nat` stayed publicly mintable from DMT support (`817705`) until miner rewards (`885588`) — `67_883` BTC blocks (~15.7 months). Then regular NAT mints are ignored and bits go to coinbase. We keep **Ðunes** as the ledger, **`DOGECOIN•BITS` as the ticker** (Bitcoin’s name for this token was `$NAT`; we do not launch a Dogecoin `$NAT`), and the same **calendar length**: bind height + `678_830` Dogecoin blocks, then miner era.
 
-`$BITS` flagship bind (product default):
+`DOGECOINBITS` flagship bind (product default):
 
 ```json
 {
   "p": "dunes",
   "op": "deploy",
-  "tick": "BITS",
+  "tick": "DOGECOINBITS",
   "max": "0",
   "dec": "0",
   "dmt": true,
@@ -173,7 +173,7 @@ When bind has `redirect_to: "miner"` and the indexer is at height `h >= redirect
 
 Other ticks default to `redirect_to: "none"` unless they opt in.
 
-## 5. Amount calculation (`$BITS`)
+## 5. Amount calculation (`DOGECOIN•BITS`)
 
 Let `H` be the Dogecoin block header at height `blk`.
 
@@ -183,10 +183,10 @@ Let `H` be the Dogecoin block header at height `blk`.
 | `nonce` + `n` | `H.nNonce` as u32 |
 | `height` + `n` | `blk` as integer |
 
-`$BITS` uses element `id:"11"` / `field:"bits"` / `dt:"n"`:
+`DOGECOIN•BITS` uses element `id:"11"` / `field:"bits"` / `dt:"n"`:
 
 ```
-amount(BITS, blk) = nBits(blk)     // e.g. 0x1e0ffff0 → 504365040
+amount(DOGECOINBITS, blk) = nBits(blk)     // e.g. 0x1e0ffff0 → 504365040
 ```
 
 Indexers MUST NOT invent difficulty formulas. Read `bits` from the header (AuxPoW does not remove `nBits`).
@@ -195,11 +195,11 @@ Indexers MUST NOT invent difficulty formulas. Read `bits` from the header (AuxPo
 
 ## 6. First-valid-wins
 
-1. **Name:** first successful unique etch of `BITS` owns the letters.  
+1. **Name:** first successful unique etch of `DOGECOINBITS` owns the letters.  
 2. **Element id:** first valid `p:"dmt" op:"element"` for `id:"11"`.  
 3. **Bind:** first valid `dmt:true` deploy for that Ðune.  
-4. **Claim:** first valid `dmt-claim` for `(BITS, blk)` while `blk < redirect_height`.  
-5. **Miner slot:** first (and only) credit for `(BITS, h)` when `h` is indexed and `h >= redirect_height`.
+4. **Claim:** first valid `dmt-claim` for `(DOGECOINBITS, blk)` while `blk < redirect_height`.  
+5. **Miner slot:** first (and only) credit for `(DOGECOINBITS, h)` when `h` is indexed and `h >= redirect_height`.
 
 Reorgs roll bind / claim / UTXO credit back with the rest of the Ðune index.
 
@@ -209,9 +209,9 @@ Reorgs roll bind / claim / UTXO credit back with the rest of the Ðune index.
 
 - No new even Dunestone tags or flag bits (would cenotaph or fork existing Ðunes).  
 - No `p:"dunes"` JSON etch/mint/transfer for ordinary tokens.  
-- No premine / team allocation on `$BITS`.  
+- No premine / team allocation on `DOGECOIN•BITS`.  
 - No classic DRC-20 two-step transfer for DMT balances.  
-- No merge of `$BITS` into Rare Koinu ranges.
+- No merge of `DOGECOIN•BITS` into Rare Koinu ranges.
 
 ---
 
