@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "dunes/dmt-bind",
+  "title": "Ðunes-native DMT bind",
+  "description": "Marks an already-etched unique Ðune as DMT. dmt:true is required; without it the inscription is ignored.",
+  "type": "object",
+  "required": ["p", "op", "tick", "dmt", "elem"],
+  "additionalProperties": true,
+  "properties": {
+    "p": { "const": "dunes" },
+    "op": { "const": "deploy" },
+    "dmt": { "const": true },
+    "tick": { "type": "string", "minLength": 1, "maxLength": 32 },
+    "elem": { "type": "string" },
+    "max": { "type": "string" },
+    "dec": { "type": "string" },
+    "dt": { "enum": ["n", "h", "s", "x", "b"] },
+    "parent": { "type": "string" },
+    "prv": { "type": "string" },
+    "redirect_to": { "enum": ["miner", "none"] },
+    "redirect_height": { "type": "string", "pattern": "^[0-9]+$" }
+  }
+}

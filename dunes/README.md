@@ -18,7 +18,7 @@
 | **OP_13** (Runes parity; dogex archive only) | `OP_RETURN` + `OP_PUSHNUM_13` (`0x5d`) — `DOGEX_DUNES_V2_ONLY=0` |
 | **Ðunes** (product) | `OP_RETURN` + push **`0xD0`** + version **`0x02`** / **`0x03`** + LEB128 — [spec.md](spec.md) · [V2.md](V2.md) |
 | Storage method | OP_RETURN payload, LEB128 tags (Dogecoin relay **83** bytes) |
-| Operations | Etch, Mint, Edict · compact launch-curve (`0x03`) · optional parent |
+| Operations | Etch, Mint, Edict · compact launch-curve (`0x03`) · optional parent · **DMT claims** (sidecar, [DMT.md](DMT.md)) |
 | Balance model | UTXO-native |
 | Flagships | [FLAGSHIP_ETCHES.md](FLAGSHIP_ETCHES.md) · [docs/ETCH_READY.md](../../../docs/ETCH_READY.md) |
 | Known implementations | **dogex**, **dojak** `dunestone.ts` |
@@ -49,6 +49,10 @@ Claims units from open mint terms.
 
 Allocates balances across outputs. Malformed Dunestones are **cenotaphs** (burn).
 
+### DMT claim (sidecar — does not change the wire)
+
+`$BITS` and other field commodities **etch as ordinary Ðunes**, then inscribe `p:"dunes" op:"dmt-claim"`. Amount = header field (for `$BITS`, `nBits`). The credit is a normal UTXO balance; later sends are edicts. JSON `p:"dunes"` never etches or transfers a regular Ðune. Spec: [DMT.md](DMT.md).
+
 ### Launch-curve (ÐLaunch venue)
 
 Compact tags on version `0x03`. Real inventory UTXOs + treasury co-sign. Graduation seeds **DXD**, not a second AMM inside the Dunestone.
@@ -61,6 +65,7 @@ Compact tags on version `0x03`. Real inventory UTXOs + treasury co-sign. Graduat
 | --- | --- |
 | [spec.md](spec.md) | Normative Ðunes wire (`0xD0`) |
 | **[V2.md](V2.md)** | Freeze notes — versions, compact curve, dropped stub tags |
+| **[DMT.md](DMT.md)** | Ðunes-native DMT claims (`$BITS`) — no new even tags |
 | [FLAGSHIP_ETCHES.md](FLAGSHIP_ETCHES.md) | Dual flagship etch params (`0xÐ`) |
 | [vectors/conformance.json](vectors/conformance.json) | Test vectors |
 | [WHY_GET_THE_D.md](../../../docs/WHY_GET_THE_D.md) | Public checklist vs wonky / OP_13 |

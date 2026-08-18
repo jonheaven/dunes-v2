@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "dunes/dmt-claim",
+  "title": "Ðunes-native DMT claim",
+  "description": "Inscription sidecar. Does not etch or transfer a Ðune. Credits a UTXO after a valid claim.",
+  "type": "object",
+  "required": ["p", "op", "tick", "blk"],
+  "additionalProperties": true,
+  "properties": {
+    "p": { "const": "dunes" },
+    "op": { "const": "dmt-claim" },
+    "tick": { "type": "string", "minLength": 1, "maxLength": 32 },
+    "blk": { "type": "string", "pattern": "^[0-9]+$" },
+    "dep": { "type": "string", "description": "Element inscription id; recommended" },
+    "parent": { "type": "string" },
+    "prv": { "type": "string" }
+  }
+}

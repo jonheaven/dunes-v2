@@ -1,0 +1,11 @@
+{
+  "p": "dunes",
+  "op": "deploy",
+  "tick": "BITS",
+  "max": "0",
+  "dec": "0",
+  "dmt": true,
+  "elem": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaai0",
+  "redirect_to": "miner",
+  "redirect_height": "6356160"
+}
