@@ -26,7 +26,7 @@
     },
     "curve_type": {
       "type": "string",
-      "enum": ["linear", "exponential", "sigmoid"]
+      "enum": ["xyk", "linear", "exponential", "sigmoid"]
     },
     "curve_params": {
       "type": "object",
@@ -38,7 +38,7 @@
       "properties": {
         "type": {
           "type": "string",
-          "enum": ["supply_threshold", "block_height", "market_cap_doge", "governance_vote"]
+          "enum": ["supply_threshold", "doge_raised", "block_height", "market_cap_doge", "governance_vote"]
         },
         "value": { "type": "integer", "minimum": 1 },
         "quorum_pct": { "type": "integer", "minimum": 51, "maximum": 100 }

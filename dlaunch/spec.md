@@ -287,7 +287,7 @@ Another creator may launch a different ÐA with the same display ticker.
 
 1. Ticker MUST pass format checks (Section 6.1).
 2. `max_supply` MUST be within the allowed range.
-3. `curve_type` MUST be one of the three defined values.
+3. `curve_type` MUST be one of the defined values (`xyk`, `linear`, `exponential`, `sigmoid`).
 4. `curve_params` MUST contain all required fields for the stated `curve_type` (Section 8).
 5. `graduation_trigger` MUST be a valid trigger object (Section 9).
 6. `creator_address` MUST be a valid Dogecoin address.
@@ -524,6 +524,51 @@ unit_price(supply) = min_price + floor((max_price - min_price) * sigmoid_ppm / 1
 
 Indexers MUST use an integer Taylor-series approximation for `exp_approx` with precision sufficient to agree with the reference implementation to within 1 koinu per unit. A reference implementation will be provided in `implementations/dlaunch/` when the spec reaches Candidate status.
 
+### 8.4 XYK (constant-product) — default for native Ðunes
+
+```text
+curve_type: "xyk"
+```
+
+Native 0xÐ wire id is `4`. JSON product launches use `"xyk"`.
+
+Required `curve_params`:
+
+| Field | Type | Constraints |
+| --- | --- | --- |
+| `virtual_doge_koinu` | integer | Initial virtual DOGE reserve (koinu); MUST be ≥ 1 |
+| `virtual_token` | integer | Virtual token reserve; MUST equal `max_supply` at launch |
+
+**Reserves:** Let `vd0 = virtual_doge_koinu`, `vt0 = virtual_token`, `k = vd0 * vt0`. After treasury buys `sold` tokens:
+
+```text
+vt = vt0 - sold
+vd = floor(k / vt)
+```
+
+**Buy** (after creator fee is skimmed; `doge_in` is treasury koinu):
+
+```text
+tokens_out = vt - floor(k / (vd + doge_in))
+```
+
+**Sell:**
+
+```text
+doge_out = vd - floor(k / (vt + tokens_in))
+```
+
+`doge_out` MUST NOT exceed `treasury_raised_koinu`. Solo buy then sell-all recovers treasury DOGE (not the creator-fee skim).
+
+**Studio presets** (1M supply, ~25% leftover at graduation):
+
+| Preset | Virtual DOGE | Raise → DXD |
+| --- | --- | --- |
+| Starter (default) | 14,020 Ð | 42,069 Ð |
+| Pump-weight | 35,135 Ð | 100,000 Ð |
+
+On the native etch, `base_price` carries `virtual_doge_koinu` and `graduation_supply` carries the raise target in **koinu**.
+
 ---
 
 ## 9. Graduation Triggers
@@ -563,7 +608,20 @@ Graduation fires at or after block height `value`. Any `graduate` Dunestone at h
 
 Graduation fires when implied market cap (current unit price × total sold supply, in DOGE) ≥ `value` DOGE. Indexers MUST compute market cap using the price at the most recent valid `buy`.
 
-### 9.4 `governance_vote`
+### 9.4 `doge_raised`
+
+```json
+{
+  "type": "doge_raised",
+  "value": 4206900000000
+}
+```
+
+Graduation fires when `treasury_raised_koinu` ≥ `value` (koinu). Native XYK etches encode this as `graduation_supply`. Aliases `treasury_raised` and `doge_raised_koinu` are accepted.
+
+This is the default trigger for `curve_type: "xyk"`. Linear / exponential / sigmoid launches typically use `supply_threshold`.
+
+### 9.5 `governance_vote`
 
 ```json
 {
