@@ -4,7 +4,7 @@
 
 Ðunes is the **hero fungible protocol** for Dogenals Era 2. Balances live on UTXOs — transfers are normal Dogecoin spends with allocation rules, not two-step inscription transfers.
 
-> **Dogenals forever. Doginals / classic DRC-20 are history** — migrate via wallets + ÐLaunch graduation. See [CORE_SUITE.md](../../docs/CORE_SUITE.md).
+> **Classic DRC-20 is legacy** — migrate via wallets + ÐLaunch graduation. See [CORE_SUITE.md](../../docs/CORE_SUITE.md). Doginals remain Doginals; Ðunes is the Era 2 fungible standard.
 
 **Product path:** magic **0xÐ (0xD0)** + version. **0xÐ is fucking cool.** Three-dialect truth: [WHY_GET_THE_D.md](../../../docs/WHY_GET_THE_D.md).
 
