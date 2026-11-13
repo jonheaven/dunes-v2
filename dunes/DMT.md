@@ -2,7 +2,7 @@
 
 **Status:** Normative (issuance path) · **Wire:** existing Ðunes `0xD0` + inscription sidecar  
 **Flagship:** `DOGECOIN•BITS` (letters `DOGECOINBITS`, element `bits` / catalog id `11`)  
-**Naming:** Bitcoin TAP called the bits-element token `$NAT`. On Dogecoin the ticker is `DOGECOIN•BITS`. Protocol is ÐMT. Do not etch a `$NAT` Ðune.  
+**Naming:** Bitcoin TAP called the bits-element token `$NAT`. Our ticker is `DOGECOIN•BITS` and our protocol is **ÐMT (Ðunes)**. `dmt-nat` already exists on Dogecoin as a **TAP DMT** token on Trac's TAP Protocol (deployed at block 5,120,874; see [../tap/](../tap/README.md)), on a separate ledger. Do not etch a `$NAT` Ðune.  
 **Does not change:** etch, open-mint, edicts, launch-curve, burn-to-etch, or any non-DMT Ðune
 
 ---
@@ -153,7 +153,7 @@ When bind has `redirect_to: "miner"` and the indexer is at height `h >= redirect
 | `DUNE-DMT-RED-006` | Mark `(tick, h)` claimed (`to: "miner"`). Do not backfill blocks already indexed before the bind. |
 | `DUNE-DMT-RED-007` | Dogecoin’s permanent subsidy is unchanged. This is **not** “saving security as subsidy → 0.” It is extra miner-aligned issuance from the same header field the public just claimed. |
 
-`DOGECOIN•BITS` tokenomics follow TAP `$NAT`, not a 2-week sprint. On Bitcoin, `dmt-nat` stayed publicly mintable from DMT support (`817705`) until miner rewards (`885588`) — `67_883` BTC blocks (~15.7 months). Then regular NAT mints are ignored and bits go to coinbase. We keep **Ðunes** as the ledger, **`DOGECOIN•BITS` as the ticker** (Bitcoin’s name for this token was `$NAT`; we do not launch a Dogecoin `$NAT`), and the same **calendar length**: bind height + `678_830` Dogecoin blocks, then miner era.
+`DOGECOIN•BITS` tokenomics follow TAP `$NAT`, not a 2-week sprint. On Bitcoin, `dmt-nat` stayed publicly mintable from DMT support (`817705`) until miner rewards (`885588`) — `67_883` BTC blocks (~15.7 months). Then regular NAT mints are ignored and bits go to coinbase. We keep **Ðunes** as the ledger, **`DOGECOIN•BITS` as the ticker** (Bitcoin’s name for this token was `$NAT`; we do not etch a `$NAT` Ðune — TAP's `dmt-nat` has existed on Dogecoin since block 5,120,874 on Trac's own ledger), and the same **calendar length**: bind height + `678_830` Dogecoin blocks, then miner era.
 
 `DOGECOINBITS` flagship bind (product default):
 
