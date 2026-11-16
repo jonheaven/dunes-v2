@@ -16,7 +16,7 @@ This specification is a working draft aligned with the Dogecoin implementation o
 
 A Ðunes protocol message (called a **Dunestone**) is an `OP_RETURN` output using the Dogecoin-native `0xD0` magic and version byte.
 
-> **Normative implementations:** `dogex/src/dunes.rs` (`Dunestone::decipher`), `dojak` `packages/dojakweb/src/lib/dunestone.ts`.
+> **Normative implementations:** `dogex/src/dunes.rs` (`Dunestone::decipher`), `dig` `packages/digweb/src/lib/dunestone.ts`.
 
 Indexers MUST scan transaction outputs for:
 
@@ -99,7 +99,7 @@ payload = [tag, value, tag, value, …, Body(0),
 
 Duplicate tags: first occurrence wins; later values ignored.
 
-### 3.4 Tag Reference (normative — dogex / dojak)
+### 3.4 Tag Reference (normative — dogex / dig)
 
 Even-numbered tags are **must-understand** — unknown even tags → cenotaph. Odd tags are optional hints — unknown odds ignored.
 

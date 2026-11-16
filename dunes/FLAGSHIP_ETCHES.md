@@ -1,6 +1,6 @@
 # Flagship Ðunes etch parameters (v2 / 0xÐ)
 
-**Locked canon** — matches Dojak presets + [docs/ETCH_READY.md](../../../docs/ETCH_READY.md).  
+**Locked canon** — matches Dig presets + [docs/ETCH_READY.md](../../../docs/ETCH_READY.md).  
 Do **not** invent alternate premine/supply at etch time.
 
 Both flagships SHOULD use **magic 0xD0**. Simple etches use version **0x02** (WHITE already on chain). New ÐLaunch txs use **0x03**.
@@ -68,7 +68,7 @@ Do **not** use classic if you want a tradeable pool on day one (free mint underc
 3. Seed DOGE / THE•WHITE•DOGE pool
 4. Soft-open `/come-home` Phase 1  
 
-## Dojak
+## Dig
 
 Deploy presets load supply/mint terms; encoding SHOULD prefer **v2 0xD0** for new etches once wallet ships the flag.
 

@@ -21,7 +21,7 @@
 | Operations | Etch, Mint, Edict · compact launch-curve (`0x03`) · optional parent · **DMT claims** (sidecar, [DMT.md](DMT.md)) |
 | Balance model | UTXO-native |
 | Flagships | [FLAGSHIP_ETCHES.md](FLAGSHIP_ETCHES.md) · [docs/ETCH_READY.md](../../../docs/ETCH_READY.md) |
-| Known implementations | **dogex**, **dojak** `dunestone.ts` |
+| Known implementations | **dogex**, **dig** `dunestone.ts` |
 
 Wonky `"D"` is a **different protocol**, not a misspelled Ðunes. We do **not** index it. See [DUNES_INDEXER.md](../../../docs/DUNES_INDEXER.md).
 

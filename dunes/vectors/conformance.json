@@ -1,5 +1,5 @@
 {
-  "$comment": "Dunes vectors: logical shapes + wire notes. Normative wire = OP_RETURN OP_PUSHNUM_13 + LEB128 (dogex/dojak/wonky). Full hex round-trips live in dogex unit tests + dojak dunestone.ts.",
+  "$comment": "Dunes vectors: logical shapes + wire notes. Normative wire = OP_RETURN OP_PUSHNUM_13 + LEB128 (dogex/dig/wonky). Full hex round-trips live in dogex unit tests + dig dunestone.ts.",
   "version": "1.1",
   "protocol": "dunes",
   "wire": {
@@ -64,7 +64,7 @@
           "flags": ["etching", "terms"]
         }
       },
-      "notes": "See dogenals/docs/THE_BLACK_DOGE.md. Encode with dojak encodeDunestone / dogex tags."
+      "notes": "See dogenals/docs/THE_BLACK_DOGE.md. Encode with dig encodeDunestone / dogex tags."
     },
     {
       "id": "DUNES-004",
