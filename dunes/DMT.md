@@ -34,7 +34,7 @@ A JSON body with `"p":"dunes"` **never** etches, mints, or transfers a regular �
 OP_RETURN  0xD0  0x02  [Flags=Etching] [Dune=DOGECOINBITS] [Spacers=DOGECOIN•BITS] [Divisibility=0] [Symbol optional]
 ```
 
-Rules that already apply still apply: unique-name FCFS, burn-to-etch if `len < 12`, Era 2 length unlock, cenotaph on unknown even tags / unknown flag bits.
+Rules that already apply still apply: unique-name FCFS, burn-to-etch if `len < 12`, length unlock, cenotaph on unknown even tags / unknown flag bits.
 
 **Do not** set a new flag bit or even tag on this etch. Unknown flags cenotaph on older indexers; we refuse to fork existing Ðunes.
 

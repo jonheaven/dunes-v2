@@ -174,7 +174,7 @@ def encode_dune_name(name: str) -> int:
 **Spacers:** Tag 3 bitmask — bit *N* set → `•` after character index *N*.  
 Example: `THE•BLACK•DOGE` → letters `THEBLACKDOGE`, spacers bits **2** and **7** (`0b10000100` = 132).
 
-**Difficulty schedule (mainnet):** from Dune genesis height `5_084_000`, minimum name length ramps from 12 → 1 character (~17 280 blocks per step). At Dogenals Era 2 genesis (`6_142_069`) all lengths are unlocked. Unique etches then pay **burn-to-etch** instead of a length lock. See dogex `Dune::minimum_at_height` and `unique_etch_burn_koinu`.
+**Difficulty schedule (mainnet):** from Dune genesis height `5_084_000`, minimum name length ramps from 12 → 1 character (~17 280 blocks per step). At Doginals genesis (`6_142_069`) all lengths are unlocked. Unique etches then pay **burn-to-etch** instead of a length lock. See dogex `Dune::minimum_at_height` and `unique_etch_burn_koinu`.
 
 ### 3.7 Dune ID
 

@@ -7,7 +7,7 @@
 
 ## Overview
 
-ÐLaunch is the product name for the Dogenals **fair-launch mode inside Ðunes**: deterministic bonding curves, treasury reserve, live buy/sell history, ÐA identity, then graduation into locked free-market liquidity.
+ÐLaunch is the product name for the Doginals **fair-launch mode inside Ðunes**: deterministic bonding curves, treasury reserve, live buy/sell history, ÐA identity, then graduation into locked free-market liquidity.
 
 ### Ðunes default + ÐA identity
 

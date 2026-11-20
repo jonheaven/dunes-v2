@@ -23,7 +23,7 @@ Both flagships SHOULD use **magic 0xD0**. Simple etches use version **0x02** (WH
 | Mint cap | **990_000** |
 | Max supply | **1_000_000_000** |
 | Turbo | false |
-| Purpose | Standards culture — “Dogenals forever” |
+| Purpose | Standards culture — “Doginals forever” |
 
 ---
 

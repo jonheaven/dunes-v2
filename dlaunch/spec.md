@@ -30,7 +30,7 @@ Bonding DOGE does **not** all go to the creator. Each `buy` splits payment in th
 
 Terminology: **Ðunes** is the `0xD0` product lane. `dunes` remains the stable JSON lane id and `DuneId` remains the indexer asset-id term. Wonky `"D"` and OP_13 are other dialects — not this protocol.
 
-The Dogenals era prioritizes **Ðunes** for serious, long-lived launches: UTXO-native assets, ÐA-style launch identity, immediate bonding charts, launch-time asset creation, and no pretend token before graduation.
+The metaprotocol launch profile prioritizes **Ðunes** for serious, long-lived launches: UTXO-native assets, ÐA-style launch identity, immediate bonding charts, launch-time asset creation, and no pretend token before graduation.
 
 ÐLaunch is therefore **not** “DRC-20 only.” It is the **launch-curve mode of Ðunes**, with explicit compatibility lanes for other Dogecoin fungible surfaces:
 

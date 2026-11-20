@@ -1,6 +1,6 @@
 # Ðunes — UTXO-Native Fungible Token Standard (Hero)
 
-**Status:** **Primary Era 2 fungible standard** | **Type:** Fungible Token Standard | **Storage:** OP_RETURN (UTXO model) | **Inspired by:** Bitcoin Runes
+**Status:** **Primary fungible standard** | **Type:** Fungible Token Standard | **Storage:** OP_RETURN (UTXO model) | **Inspired by:** Bitcoin Runes
 
 Ðunes is the **hero fungible metaprotocol** on Dogecoin. Balances live on UTXOs — transfers are normal Dogecoin spends with allocation rules, not two-step inscription transfers.
 
