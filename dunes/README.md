@@ -4,9 +4,9 @@
 
 Ðunes is the **hero fungible metaprotocol** on Dogecoin. Balances live on UTXOs — transfers are normal Dogecoin spends with allocation rules, not two-step inscription transfers.
 
-> **Classic DRC-20 is legacy** — hold existing bags as-is; there is no wrap program. See [CORE_SUITE.md](../../docs/CORE_SUITE.md). Doginals are inscriptions; Ðunes is the open fungible lane.
+> **Classic DRC-20 is legacy** — hold existing bags as-is; there is no wrap program. See [CORE_SUITE.md](https://github.com/jonheaven/dogenals/blob/main/spec/docs/CORE_SUITE.md). Doginals are inscriptions; Ðunes is the open fungible lane.
 
-**Product path:** magic **0xÐ (0xD0)** + version. **0xÐ is fucking cool.** Three-dialect truth: [WHY_GET_THE_D.md](../../../docs/WHY_GET_THE_D.md).
+**Product path:** magic **0xÐ (0xD0)** + version. **0xÐ is fucking cool.** Three-dialect truth: [WHY_GET_THE_D.md](https://github.com/jonheaven/dogenals/blob/main/docs/WHY_GET_THE_D.md).
 
 ---
 
@@ -20,10 +20,10 @@
 | Storage method | OP_RETURN payload, LEB128 tags (Dogecoin relay **83** bytes) |
 | Operations | Etch, Mint, Edict · compact launch-curve (`0x03`) · optional parent · **DMT claims** (sidecar, [DMT.md](DMT.md)) |
 | Balance model | UTXO-native |
-| Flagships | [FLAGSHIP_ETCHES.md](FLAGSHIP_ETCHES.md) · [docs/ETCH_READY.md](../../../docs/ETCH_READY.md) |
+| Flagships | [FLAGSHIP_ETCHES.md](FLAGSHIP_ETCHES.md) · [docs/ETCH_READY.md](https://github.com/jonheaven/dogenals/blob/main/docs/ETCH_READY.md) |
 | Known implementations | **dogex**, **dig** `dunestone.ts` |
 
-Wonky `"D"` is a **different protocol**, not a misspelled Ðunes. We do **not** index it. See [DUNES_INDEXER.md](../../../docs/DUNES_INDEXER.md).
+Wonky `"D"` is a **different protocol**, not a misspelled Ðunes. We do **not** index it. See [DUNES_INDEXER.md](https://github.com/jonheaven/dogenals/blob/main/docs/DUNES_INDEXER.md).
 
 ---
 
@@ -68,14 +68,14 @@ Compact tags on version `0x03`. Real inventory UTXOs + treasury co-sign. Graduat
 | **[DMT.md](DMT.md)** | Ðunes-native DMT claims (`$BITS`) — no new even tags |
 | [FLAGSHIP_ETCHES.md](FLAGSHIP_ETCHES.md) | Dual flagship etch params (`0xÐ`) |
 | [vectors/conformance.json](vectors/conformance.json) | Test vectors |
-| [WHY_GET_THE_D.md](../../../docs/WHY_GET_THE_D.md) | Public checklist vs wonky / OP_13 |
+| [WHY_GET_THE_D.md](https://github.com/jonheaven/dogenals/blob/main/docs/WHY_GET_THE_D.md) | Public checklist vs wonky / OP_13 |
 
 ---
 
 ## Further Reading
 
 - [Bitcoin Runes](https://docs.ordinals.com/runes.html)
-- [CORE_SUITE.md](../../docs/CORE_SUITE.md)
+- [CORE_SUITE.md](https://github.com/jonheaven/dogenals/blob/main/spec/docs/CORE_SUITE.md)
 
 ---
 

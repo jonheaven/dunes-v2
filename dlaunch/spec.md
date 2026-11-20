@@ -398,7 +398,7 @@ Triggers graduation of a launch that has met its graduation conditions. Any addr
 
 1. Move the launch to `graduated` state.
 2. **Migrate the launch’s market venue**, preserving the same asset identity:
-   - **`treats`:** Materialize a **virtual ÐogeTreats deploy** with `asset_id` = the launch-derived id, `origin` = `dlaunch`, and `deploy_txid` = launch transaction id. Credit Treats balances to curve holders keyed by `asset_id`. See [Treats IDENTITY](../treats/IDENTITY.md).
+   - **`treats`:** Materialize a **virtual ÐogeTreats deploy** with `asset_id` = the launch-derived id, `origin` = `dlaunch`, and `deploy_txid` = launch transaction id. Credit Treats balances to curve holders keyed by `asset_id`. See [Treats IDENTITY](https://github.com/jonheaven/dogenals/blob/main/spec/protocols/treats/IDENTITY.md).
    - **`dunes`:** The Ðunes launch-native asset MUST already exist from the `launch` operation. It has `max_supply` assigned to curve inventory UTXOs, no open mint terms, and ÐA/display metadata. Bought tokens are already normal transferable Ðune balances. Graduation closes curve buy/sell and uses the unsold inventory plus treasury DOGE for locked DOGE/asset LP. Duplicate display tickers/names remain allowed; the asset is selected by ÐA / DuneId, not by ticker.
    - **`drc-20`:** Mint inscription-lane DRC-20 balances under the same ticker (legacy).
 3. Record the final bonding curve price as the graduation price.
@@ -759,7 +759,7 @@ Ticker squatting is not a consensus problem in ÐLaunch v1. Display tickers and 
 
 All price computations MUST use 128-bit integer arithmetic minimum. Exponential curves with high supply can produce very large numbers. Indexers MUST validate that `unit_price` fits in a 64-bit unsigned integer before accepting a `buy`. If price overflows, the launch is effectively at maximum price and no buys are valid.
 
-Full threat model: [docs/security/threat-model.md](../../docs/security/threat-model.md).
+Full threat model: [docs/security/threat-model.md](https://github.com/jonheaven/dogenals/blob/main/spec/docs/security/threat-model.md).
 
 ---
 

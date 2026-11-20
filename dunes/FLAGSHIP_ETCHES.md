@@ -1,6 +1,6 @@
 # Flagship Ðunes etch parameters (v2 / 0xÐ)
 
-**Locked canon** — matches Dig presets + [docs/ETCH_READY.md](../../../docs/ETCH_READY.md).  
+**Locked canon** — matches Dig presets + [docs/ETCH_READY.md](https://github.com/jonheaven/dogenals/blob/main/docs/ETCH_READY.md).  
 Do **not** invent alternate premine/supply at etch time.
 
 Both flagships SHOULD use **magic 0xD0**. Simple etches use version **0x02** (WHITE already on chain). New ÐLaunch txs use **0x03**.
@@ -48,7 +48,7 @@ Both flagships SHOULD use **magic 0xD0**. Simple etches use version **0x02** (WH
 | First pool | DOGE / THE•WHITE•DOGE |
 | Purpose | Liquidity magnet + come-home + **instant chart** |
 
-Operator runbook: [docs/WHITE_DOGE_INSTANT_MARKET.md](../../../docs/WHITE_DOGE_INSTANT_MARKET.md).
+Operator runbook: [docs/WHITE_DOGE_INSTANT_MARKET.md](https://github.com/jonheaven/dogenals/blob/main/docs/WHITE_DOGE_INSTANT_MARKET.md).
 
 ### Classic free-mint race (optional)
 

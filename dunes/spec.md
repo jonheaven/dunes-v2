@@ -413,4 +413,4 @@ A compliant Dunes indexer MUST:
 
 ---
 
-*See also: [README.md](README.md) | [../../comparisons/dogenals-protocols-comparison.md](../../comparisons/dogenals-protocols-comparison.md)*
+*See also: [README.md](README.md) | [../../comparisons/dogenals-protocols-comparison.md](https://github.com/jonheaven/dogenals/blob/main/spec/comparisons/dogenals-protocols-comparison.md)*
