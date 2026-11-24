@@ -36,6 +36,12 @@ Original Dunes is a finished wire. Other indexers agree on it. Two facts make it
 
 So when someone asks "why didn't you add it to regular Dunes?": regular Dunes stays regular Dunes. dogex indexes it on its own lane. Ðunes v2 does not spend those UTXOs and does not list those balances as its own. Holders of original Dunes do not have to migrate.
 
+Field-by-field, including the tag-number table: <https://doginals.lol/docs/reference/dunes-vs-dunes-v2>. Three diffs people ask about by name:
+
+- **Mint is a tag, not a claim bit.** On `"D"`, a mint is an edict with bit 48 set on the id (`1 << 48`). The minter writes the amount (capped by the per-mint limit) and the output. Amount 0 takes the whole limit, the same rule as a transfer. Tag 20 on that dialect already means Cap, so a Mint tag there is read as the cap. On `0xD0`, tag 20 only names the dune (block, then tx). The etch's terms fix the amount. Those units then follow a normal edict. v2 edicts are deltas (`Δblock`, `Δtx`, amount, output), so bit 48 of an edict is not an id.
+- **The integer codec.** `"D"` uses the old ord prefix varint, which saturates: an integer that does not fit becomes the maximum and still decodes. LEB128 that does not fit is a cenotaph, same as Bitcoin Runes. Changing the `"D"` codec would re-read every stone already broadcast.
+- **The version byte.** `0x02` is a unique etch. `0x03` is the compact launch curve. Tags 46–76 still decode on `0x02` so stones already broadcast stay valid. A new flag bit on a version already in the wild would cenotaph older Ðunes indexers.
+
 ## Why the fungible DMT token is not a TAP port
 
 TAP DMT is the right tool for what doginals.store already does well.
