@@ -17,7 +17,7 @@ People say "Dunes" and "DMT" for all of these. They do not share balances. A nam
 | **Dunes** | `OP_RETURN` then `"D"` (`0x44`). Badge **Dunes**. `standard: "dunes"`. API `/api/dunes-v1/*` | The Dunes standard other wallets already speak. dogex indexes it. We do not add rules to it. |
 | **Ðunes v2** | `OP_RETURN` then `0xD0`, then a version byte. Badge **Ðunes v2**. `standard: "dunes-v2"`. API `/api/dunes/*` | Doginals' own UTXO tokens: one-step sends, unique names, launch curves, instant markets. |
 | **DMT · TAP** | Inscription JSON `"p":"tap"`, `"op":"dmt-mint"`. Badge **DMT · TAP**. `standard: "tap-dmt"` | Pattern collections. Moon Dogs, Natdogs, and the TAP token `dmt-nat` (live since Dogecoin block 5,120,874). Same body doginals.store inscribes. |
-| **DMT · Dunes** | A Ðunes v2 etch, then a Doginals sidecar `dmt: true`, then `dmt-claim`. Badge **DMT · Dunes**. `standard: "dunes-dmt"` | Fungible tokens whose amount comes from a block header. Flagship: `DOGECOIN•BITS`. |
+| **DMT · Ðunes** | A Ðunes v2 etch (`0xD0`), then a Doginals sidecar `dmt: true`, then `dmt-claim`. Badge **DMT · Ðunes**. `standard: "dunes-dmt"`. Not an original `"D"` Dune. | Fungible tokens whose amount comes from a block header. Flagship: `DOGECOIN•BITS`. |
 
 Taproot is none of these. Taproot is a Bitcoin consensus upgrade. Dogecoin does not need it for any row in that table.
 
