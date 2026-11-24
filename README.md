@@ -10,6 +10,7 @@ that pointed elsewhere in dogenals now point there by URL.
 
 | Path | What |
 | --- | --- |
+| [dunes/WHY.md](dunes/WHY.md) | Why this is not original Dunes and not a TAP port (send this to other indexers) |
 | [dunes/README.md](dunes/README.md) | Overview |
 | [dunes/spec.md](dunes/spec.md) | Normative wire format (`0xD0`) |
 | [dunes/V2.md](dunes/V2.md) | Versions `0x02`/`0x03`, compact curve, tag freeze, burn-to-etch |

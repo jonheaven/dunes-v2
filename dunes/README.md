@@ -14,7 +14,7 @@
 
 | Field | Value |
 | --- | --- |
-| **Wonky Dunes** (archive, not dogex default) | `OP_RETURN` + push **`"D"` (`0x44`)** · 3-tuple edicts · different tag map |
+| **Wonky Dunes** (own lane, `/api/dunes-v1`) | `OP_RETURN` + push **`"D"` (`0x44`)** · 3-tuple edicts · different tag map |
 | **OP_13** (Runes parity; dogex archive only) | `OP_RETURN` + `OP_PUSHNUM_13` (`0x5d`) — `DOGEX_DUNES_V2_ONLY=0` |
 | **Ðunes** (product) | `OP_RETURN` + push **`0xD0`** + version **`0x02`** / **`0x03`** + LEB128 — [spec.md](spec.md) · [V2.md](V2.md) |
 | Storage method | OP_RETURN payload, LEB128 tags (Dogecoin relay **83** bytes) |
@@ -23,7 +23,7 @@
 | Flagships | [FLAGSHIP_ETCHES.md](FLAGSHIP_ETCHES.md) · [docs/ETCH_READY.md](https://github.com/jonheaven/dogenals/blob/main/docs/ETCH_READY.md) |
 | Known implementations | **dogex**, **dig** `dunestone.ts` |
 
-Wonky `"D"` is a **different protocol**, not a misspelled Ðunes. We do **not** index it. See [DUNES_INDEXER.md](https://github.com/jonheaven/dogenals/blob/main/docs/DUNES_INDEXER.md).
+Wonky `"D"` is a **different protocol**, not a misspelled Ðunes. dogex indexes it on its own lane (`/api/dunes-v1/*`, `standard: "dunes"`) and never applies Ðunes rules to those UTXOs. See [WHY.md](WHY.md).
 
 ---
 
