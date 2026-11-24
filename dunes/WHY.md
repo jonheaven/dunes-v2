@@ -25,18 +25,22 @@ Classic `p:"dmt"` (an address balance plus `op:"transfer"`) is an old experiment
 
 ## Why this is not "just use regular Dunes"
 
-Original Dunes is a finished wire. Other indexers agree on it. Two facts make it the wrong place to hang new features:
+Original Dunes already does the basic job. It can etch a coin, mint it, and send it. `DOGECOIN•BITS` does not even use an open mint, so a normal `"D"` etch plus the same Doginals sidecar would have created that token. The mint tag and the LEB128 integers are not why this ledger exists. They are Bitcoin Runes' current shape, which we prefer to the older one. We could have lived with the claim-bit mint and the old integer format.
 
-- Its tag numbers are not Runes' tag numbers. A field that means "premine" on one dialect means something else on the other.
-- An unknown even tag, or an unknown flag bit, is a **cenotaph**. The inputs' tokens burn. An odd tag is ignored, so a new indexer can credit a balance the old indexer never saw. That is a silent fork, which is worse than a burn.
+Two things do not fit on `"D"` without two indexers disagreeing about who owns the coins:
 
-ÐMT needs a bind, a per-block claim, and a later coinbase credit. Putting those on `"D"` means every existing Dunes indexer either upgrades in lockstep or destroys bags. A new magic byte is the compatible choice: a parser that only knows `"D"` or `OP_13` skips the output. No burn, no fake mint, no forked balance on the ledger those wallets already show.
+- **New fields, such as a launch curve.** Original Dunes treats an even tag it does not know as a cenotaph: the inputs' tokens burn. An odd tag is ignored, so one indexer credits a balance the other never saw. Their tag 20 already means "supply cap." Ours means "mint." There is no blank left that both sides will read the same way.
+- **A pool sweep that splits the token by DOGE when the pool writes nothing.** That is not a new field. It is a different answer to who receives the coins. Existing Dunes indexers put the remainder on one output. If only dogex splits by value, the books diverge on the first sweep. Keeping that rule on `"D"` means every Dunes indexer ships it together. A separate ledger means the rule has one book.
+
+A parser that only knows `"D"` skips `0xD0`. Their balances stay theirs. That is the point of the new byte, and it is also the limit of it. v2 is for launch curves, the markets on top of them, and a header token that follows a coinbase the pool did not integrate. It is not a replacement for original Dunes, and TAP art does not need to move onto it.
 
 `0xD0` is the byte we picked (it is the Ð). The split would still be required with a boring byte. The version after it (`0x02` unique etch, `0x03` launch curve) is how this ledger can grow without a second magic.
 
 So when someone asks "why didn't you add it to regular Dunes?": regular Dunes stays regular Dunes. dogex indexes it on its own lane. Ðunes v2 does not spend those UTXOs and does not list those balances as its own. Holders of original Dunes do not have to migrate.
 
-Field-by-field, including the tag-number table: <https://doginals.lol/docs/reference/dunes-vs-dunes-v2>. Three diffs people ask about by name:
+The field guide spells out the smaller wire diffs, plain version first: <https://doginals.lol/docs/reference/dunes-vs-dunes-v2>. Those are preferences on top of the split above. The mint field, the number format, and the version byte are not themselves a reason to leave original Dunes.
+
+Three that people ask about by name:
 
 - **Mint is a tag, not a claim bit.** On `"D"`, a mint is an edict with bit 48 set on the id (`1 << 48`). The minter writes the amount (capped by the per-mint limit) and the output. Amount 0 takes the whole limit, the same rule as a transfer. Tag 20 on that dialect already means Cap, so a Mint tag there is read as the cap. On `0xD0`, tag 20 only names the dune (block, then tx). The etch's terms fix the amount. Those units then follow a normal edict. v2 edicts are deltas (`Δblock`, `Δtx`, amount, output), so bit 48 of an edict is not an id.
 - **The integer codec.** `"D"` uses the old ord prefix varint, which saturates: an integer that does not fit becomes the maximum and still decodes. LEB128 that does not fit is a cenotaph, same as Bitcoin Runes. Changing the `"D"` codec would re-read every stone already broadcast.
