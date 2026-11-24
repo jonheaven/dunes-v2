@@ -148,10 +148,12 @@ When bind has `redirect_to: "miner"` and the indexer is at height `h >= redirect
 | `DUNE-DMT-RED-001` | At index of block `h`, amount = `amount_for(element, h)` (same formula as a public claim). |
 | `DUNE-DMT-RED-002` | Split that amount across **coinbase outputs** in proportion to each output’s DOGE value (koinu). |
 | `DUNE-DMT-RED-003` | Denominator = sum of **all** coinbase output values, including `OP_RETURN`. |
-| `DUNE-DMT-RED-004` | Outputs that are not a standard addressable script receive no credit; their share is **burned** (`DuneEntry.burned`). Pools that want `DOGECOIN•BITS` use P2PKH (or other mapped) outs. |
-| `DUNE-DMT-RED-005` | Each credited share is written to that coinbase **UTXO** as a normal Ðune balance. Later spends are edicts. |
+| `DUNE-DMT-RED-004` | P2PKH, P2SH, and bare P2PK receive a share. P2PK is credited to the pubkey’s hash160 (the P2PKH address of that key) and the coins stay on the P2PK output. `OP_RETURN` and any other script receive no credit; their share is **burned** (`DuneEntry.burned`). |
+| `DUNE-DMT-RED-005` | Each credited share is written to that coinbase **UTXO** as a normal Ðune balance, with the dune id marked miner-subsidy on the outpoint row. |
 | `DUNE-DMT-RED-006` | Mark `(tick, h)` claimed (`to: "miner"`). Do not backfill blocks already indexed before the bind. |
-| `DUNE-DMT-RED-007` | Dogecoin’s permanent subsidy is unchanged. This is **not** “saving security as subsidy → 0.” It is extra miner-aligned issuance from the same header field the public just claimed. |
+| `DUNE-DMT-RED-007` | Dogecoin’s permanent subsidy is unchanged. This is extra miner-aligned issuance from the same header field the public just claimed. |
+| `DUNE-DMT-RED-008` | A spend of a subsidy-marked outpoint **with no dunestone** splits each marked dune across outputs by DOGE value (koinu). `OP_RETURN`’s share burns. Unmarked dunes on the same inputs still use the first non-`OP_RETURN` remainder. |
+| `DUNE-DMT-RED-009` | A dunestone on that spend (edicts or a cenotaph) consumes the mark. Edicts move the units. A cenotaph burns them. The mark is **not** copied onto the new outputs. One unaware hop, then normal Ðune sends. |
 
 `DOGECOIN•BITS` tokenomics follow TAP `$NAT`, not a 2-week sprint. On Bitcoin, `dmt-nat` stayed publicly mintable from DMT support (`817705`) until miner rewards (`885588`) — `67_883` BTC blocks (~15.7 months). Then regular NAT mints are ignored and bits go to coinbase. We keep **Ðunes** as the ledger, **`DOGECOIN•BITS` as the ticker** (Bitcoin’s name for this token was `$NAT`; we do not etch a `$NAT` Ðune — TAP's `dmt-nat` has existed on Dogecoin since block 5,120,874 on Trac's own ledger), and the same **calendar length**: bind height + `678_830` Dogecoin blocks, then miner era.
 
@@ -221,7 +223,8 @@ Reorgs roll bind / claim / UTXO credit back with the rest of the Ðune index.
 - [x] Optional `DuneEntry` fields (`dmt`, `dmt_elem`, `dmt_minted`, …) with serde defaults  
 - [x] `p:"dunes"` bind + `dmt-claim` **after** the dune updater (merge into the claim UTXO)  
 - [x] `(tick, blk)` uniqueness  
-- [x] Header `nBits` amount  
-- [x] HTTP: dune detail, claims, unclaimed, supply  
+- [x] Header `nBits` amount
+- [x] HTTP: dune detail, claims, unclaimed, supply, coinbase subsidy preview
+- [x] Miner-subsidy mark on the coinbase outpoint; no-stone spend splits by DOGE (`DUNE-DMT-RED-008`)
 
 Reference: `dogex/src/indexer/updater/dune_dmt.rs`.
