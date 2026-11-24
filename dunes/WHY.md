@@ -25,16 +25,18 @@ Classic `p:"dmt"` (an address balance plus `op:"transfer"`) is an old experiment
 
 ## Why this is not "just use regular Dunes"
 
-Original Dunes already does the basic job. It can etch a coin, mint it, and send it. `DOGECOIN•BITS` does not even use an open mint, so a normal `"D"` etch plus the same Doginals sidecar would have created that token. The mint tag and the LEB128 integers are not why this ledger exists. They are Bitcoin Runes' current shape, which we prefer to the older one. We could have lived with the claim-bit mint and the old integer format.
+Original Dunes already does the basic job. It can etch a coin, mint it, and send it. The fair launch and its chart are this ledger. The coin is a normal `"D"` dune with a 100% premine on the vault. Buys and sells are ordinary edicts, so every Dunes wallet agrees on the balances. The curve price rides in odd tags (101–115), which other indexers skip. dogex is the only one that draws the chart. That is the compatible way to add a launch: the extra meaning is invisible, and the coins stay real.
 
-Two things do not fit on `"D"` without two indexers disagreeing about who owns the coins:
+Ðunes v2 (`0xD0`) was the earlier attempt, where the curve was a rule of our own ledger. That is what `THE•WHITE•DOGE` is on. It is not what a new fair launch uses.
 
-- **New fields, such as a launch curve.** Original Dunes treats an even tag it does not know as a cenotaph: the inputs' tokens burn. An odd tag is ignored, so one indexer credits a balance the other never saw. Their tag 20 already means "supply cap." Ours means "mint." There is no blank left that both sides will read the same way.
+Two things still do not fit on `"D"` without two indexers disagreeing about who owns the coins:
+
+- **A new even field.** Original Dunes treats an even tag it does not know as a cenotaph: the inputs' tokens burn. An odd tag is ignored, which is why the fair-launch price tags are odd. Their tag 20 already means "supply cap." A mint tag written there would be read as the cap.
 - **A pool sweep that splits the token by DOGE when the pool writes nothing.** That is not a new field. It is a different answer to who receives the coins. Existing Dunes indexers put the remainder on one output. If only dogex splits by value, the books diverge on the first sweep. Keeping that rule on `"D"` means every Dunes indexer ships it together. A separate ledger means the rule has one book.
 
-A parser that only knows `"D"` skips `0xD0`. Their balances stay theirs. That is the point of the new byte, and it is also the limit of it. v2 is for launch curves, the markets on top of them, and a header token that follows a coinbase the pool did not integrate. It is not a replacement for original Dunes, and TAP art does not need to move onto it.
+A parser that only knows `"D"` skips `0xD0`. Their balances stay theirs. v2 is not required for fair launches. Keep it only for coins already etched on it, and for a header token whose coinbase credit follows DOGE when the pool writes nothing. That follow rule assigns the coins differently than a normal remainder, so it cannot hide in an odd tag.
 
-`0xD0` is the byte we picked (it is the Ð). The split would still be required with a boring byte. The version after it (`0x02` unique etch, `0x03` launch curve) is how this ledger can grow without a second magic.
+`0xD0` is the byte on the coins already etched there, including `THE•WHITE•DOGE` and any old `0x03` curve. A new fair launch does not use it.
 
 So when someone asks "why didn't you add it to regular Dunes?": regular Dunes stays regular Dunes. dogex indexes it on its own lane. Ðunes v2 does not spend those UTXOs and does not list those balances as its own. Holders of original Dunes do not have to migrate.
 
