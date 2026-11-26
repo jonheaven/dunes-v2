@@ -1,5 +1,7 @@
 # Ðunes Launch-Curve Mode
 
+Public rules (the text other indexers should follow): <https://github.com/jonheaven/dlaunch-spec>. This folder is the private working copy.
+
 **Native Encoding:** Ðunes `0xD0` compact launch-curve tags (version `0x03`)
 **Display Name:** ÐLaunch  
 **Version:** 1.0
