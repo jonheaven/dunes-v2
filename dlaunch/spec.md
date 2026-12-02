@@ -278,7 +278,7 @@ Another creator may launch a different ÐA with the same display ticker.
   "creator_fee_bps": 100,
   "royalty_bps": 0,
   "description": "Flagship ÐogeTreat fair-launched via ÐLaunch bonding curve. No premine.",
-  "website": "https://dogenals.com/noiz",
+  "website": "https://doginals.lol/noiz",
   "reputation_gate": "none"
 }
 ```
