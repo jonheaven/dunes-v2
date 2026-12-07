@@ -24,3 +24,7 @@ The protocol code `0xD0` is registered in [jonheaven/protocol-codes](https://git
 The reference indexer is dogex (`src/dunes.rs`, `src/dlaunch.rs`, `src/indexer/updater/dune_dmt.rs`).
 
 Local checkout: `C:\Users\jheav\dogestack\specs\dunes-v2`. Private for now.
+
+## License
+
+[CC0 1.0](LICENSE): dedicated to the public domain. Anyone may implement, copy or adapt this spec without asking.
