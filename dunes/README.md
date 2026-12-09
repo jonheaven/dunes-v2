@@ -21,7 +21,7 @@
 | Operations | Etch, Mint, Edict · compact launch-curve (`0x03`) · optional parent · **DMT claims** (sidecar, [DMT.md](DMT.md)) |
 | Balance model | UTXO-native |
 | Flagships | [FLAGSHIP_ETCHES.md](FLAGSHIP_ETCHES.md) · [docs/ETCH_READY.md](https://github.com/jonheaven/dogenals/blob/main/docs/ETCH_READY.md) |
-| Known implementations | **dogex**, **dig** `dunestone.ts` |
+| Known implementations | **dogex**, **wow** `dunestone.ts` |
 
 Wonky `"D"` is a **different protocol**, not a misspelled Ðunes. dogex indexes it on its own lane (`/api/dunes-v1/*`, `standard: "dunes"`) and never applies Ðunes rules to those UTXOs. See [WHY.md](WHY.md).
 
