@@ -7,6 +7,13 @@
 
 ---
 
+> **v1.1 (2026-12):** the normative launch text is now the public ÐLaunch spec (github.com/jonheaven/dlaunch-spec), sections 5–7. That text overrides anything below that disagrees. In short:
+> - XYK is the only curve.
+> - Vault DOGE flow is exact; the vault never pays a trade's miner fee.
+> - Graduation (op 4) is a vault-signed transaction. It spends the whole unsold inventory, keeps the price-continuous seed at the vault and burns the rest via an OP_RETURN pointer.
+> - The vault then trades as a locked 0.3% constant-product pool, with the creator royalty capped at 1% on buys and sells.
+> - Vault operators attest with `OP_RETURN {"p":"vault","d":"<domain>"}` plus `/.well-known/dogecoin-vaults.json`.
+
 ## 1. Introduction
 
 ÐLaunch is the product name for **Ðunes launch-curve mode**: fair, native Dogecoin L1 token launches using deterministic bonding curves. It eliminates the core failure modes of ad-hoc launches: fake pre-graduation balances, insider premines, undisclosed team allocations, graduation manipulation, and cross-chain "Doge cosplay" launchpads.
