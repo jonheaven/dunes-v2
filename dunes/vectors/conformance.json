@@ -45,15 +45,15 @@
     },
     {
       "id": "DUNES-003",
-      "description": "Flagship THE•BLACK•DOGE etch parameters (logical)",
+      "description": "12-letter spaced name THE•HAPPY•DOGE etch parameters (logical)",
       "expect": "pass",
       "payload": {
         "p": "dunes",
         "etching": {
-          "name": "THEBLACKDOGE",
+          "name": "THEHAPPYDOGE",
           "spacers": 132,
-          "spaced_name": "THE•BLACK•DOGE",
-          "name_u128": "74563888408895942",
+          "spaced_name": "THE•HAPPY•DOGE",
+          "name_u128": "74565057815963654",
           "divisibility": 0,
           "symbol": 128021,
           "premine": "50000000",
@@ -64,7 +64,7 @@
           "flags": ["etching", "terms"]
         }
       },
-      "notes": "See dogenals/docs/THE_BLACK_DOGE.md. Encode with wow encodeDunestone / dogex tags."
+      "notes": "Name and spacers match dogex dunes.rs twelve_letter_name_and_spacers. Encode with wow encodeDunestone / dogex tags."
     },
     {
       "id": "DUNES-004",

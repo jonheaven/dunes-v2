@@ -52,7 +52,7 @@ DRC-20 remains available only as a legacy compatibility lane. New launchpad prod
 Ðunes launch-curve mode integrates with:
 
 - **Ðunes** — primary launch-native UTXO asset lane.
-- **ÐogeTreats** — explicit fast/trench lane (NOIZ / Black Doge Treats style).
+- **ÐogeTreats** — explicit fast/trench lane.
 - **DogeTokens (DRC-20)** — optional legacy graduated lane.
 - **Ð𝕏** (Ðoge𝕏ID) for reputation-gated access control.
 - **ÐMP** for post-graduation secondary market trading and collection metadata.
@@ -259,14 +259,14 @@ Canonical identity is the launch etching txid / DuneId (ÐA), not `MONKCOOL`.
 Another creator may launch a different ÐA with the same display ticker.
 ```
 
-**Example (Treats explicit / Black Doge trench style):**
+**Example (explicit Treats lane):**
 
 ```json
 {
   "p": "Ð:LAUNCH",
   "op": "launch",
-  "ticker": "NOIZ",
-  "name": "The Black Doge",
+  "ticker": "WUFF",
+  "name": "Test Token",
   "max_supply": 1000000000,
   "curve_type": "linear",
   "curve_params": {
@@ -284,8 +284,8 @@ Another creator may launch a different ÐA with the same display ticker.
   "treasury_address": "DTreasuryMultisigHere1234567890abcde",
   "creator_fee_bps": 100,
   "royalty_bps": 0,
-  "description": "Flagship ÐogeTreat fair-launched via ÐLaunch bonding curve. No premine.",
-  "website": "https://doginals.lol/noiz",
+  "description": "Example ÐogeTreat fair-launched via ÐLaunch bonding curve. No premine.",
+  "website": "https://example.com",
   "reputation_gate": "none"
 }
 ```

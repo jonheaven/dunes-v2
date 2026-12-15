@@ -41,9 +41,9 @@ launch  →  buy / sell…  →  graduate  →  free market on chosen lane
 
 During bonding, buyers trade against the launch curve and receive real Ðune balances keyed by **ÐA**, not ticker alone. If two people launch `MONKCOOL`, both are valid; the ÐA decides which market a buy/sell targets. Quotes are just quotes; balances and chart candles come from confirmed native curve transactions.
 
-## Flagship example
+## Example
 
-`$NOIZ` / The Black Doge — see [examples/launch-noiz-treats.json](./examples/launch-noiz-treats.json).
+A Treats-lane launch: see [examples/launch-valid.json](./examples/launch-valid.json).
 
 ## Spec
 
