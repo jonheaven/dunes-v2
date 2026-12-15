@@ -210,7 +210,7 @@ for e in sorted_edicts:
 
 **Special values:**
 - `amount = 0`: all remaining of this Dune to `output`
-- `output == n_outputs`: split the amount evenly across every non-`OP_RETURN` output (`amount = 0` splits the remaining balance; integer division, and what does not divide stays unallocated)
+- `output == n_outputs`: split across every non-`OP_RETURN` output, in output order. With `amount = 0` the remaining balance is divided evenly and the remainder goes one unit each to the first outputs. With an amount, each output receives that amount until the balance runs out. (Before block 6,510,000: see [§7.1](#71-runes-parity-from-block-6510000).)
 - `output > n_outputs`: cenotaph (flaw `EdictOutput`)
 - Remaining unallocated after edicts → the default output ([§7](#7-edicts-transfers), `EDICT-003`); **a cenotaph burns all**
 
@@ -338,11 +338,25 @@ Edicts are the core transfer mechanism. A protocol message can contain zero or m
 
 - `EDICT-001`: Edict allocations MUST come from the total Dune balance of all inputs being spent.
 - `EDICT-002`: Edicts apply in order. An edict whose `amount` exceeds the Dune balance still unallocated is reduced to that balance; it is not invalid, and later edicts for the same Dune receive nothing once the balance is exhausted.
-- `EDICT-003`: Unallocated Dune balance (input balance plus mints and premine, minus edict allocations) goes to the **default output**: the `Pointer` (tag 22) output if it is set and below `n_outputs`, otherwise the **first output that is not an `OP_RETURN`**. It is burned only when that output is an `OP_RETURN` (a pointer may name one on purpose), or when the transaction has no non-`OP_RETURN` output. A pointer at or beyond `n_outputs` is ignored (treated as absent), not a cenotaph.
+- `EDICT-003`: Unallocated Dune balance (input balance plus mints and premine, minus edict allocations) goes to the **default output**: the `Pointer` (tag 22) output if it is set and below `n_outputs`, otherwise the **first output that is not an `OP_RETURN`**. It is burned only when that output is an `OP_RETURN` (a pointer may name one on purpose), or when the transaction has no non-`OP_RETURN` output. A pointer at or beyond `n_outputs` makes the dunestone a **cenotaph** (flaw `UnrecognizedEvenTag`, as in Runes). Before block 6,510,000 such a pointer was ignored; see [§7.1](#71-runes-parity-from-block-6510000).
 - `EDICT-003a`: An edict that names an `OP_RETURN` output burns its amount.
 - `EDICT-003b`: A transaction that spends Dune balances and carries no dunestone moves all of them to its first non-`OP_RETURN` output (burned if there is none). This is what makes a plain wallet send safe.
 - `EDICT-004`: An `amount` of 0 in an edict means "send all remaining balance of this Dune."
 - `EDICT-005`: Edicts referencing the same output index are cumulative.
+
+### 7.1 Runes parity from block 6,510,000
+
+Ðunes follows Bitcoin Runes as ord implements it (`ordinals/ord` 0.29, `runestone.rs` and `rune_updater.rs`). Five rules differed until mainnet block **6,510,000**. From that block they follow ord. Below it the earlier results stand, so no balance that was already indexed changes. Regtest and testnet use ord's rules from block 0.
+
+| Case | From 6,510,000 (ord) | Before 6,510,000 |
+| --- | --- | --- |
+| Pointer ≥ `n_outputs` | Cenotaph | Ignored; remainder to the first non-`OP_RETURN` output |
+| Cenotaph that carries a mint | The mint counts against the cap; its amount burns | The mint was skipped |
+| Split edict, `amount = 0` | Even shares; the remainder one unit each to the first outputs | Even shares; the remainder stayed unallocated (`EDICT-003`) |
+| Split edict, `amount > 0` | Each output gets `amount` until the balance runs out | Each share capped at balance ÷ outputs |
+| Cenotaph that carries an etching | Reserves the name only if it is unlocked at that height and any unique-name burn is paid | Reserved any unclaimed name |
+
+An indexer that replays this ledger MUST switch at that height.
 
 ---
 
@@ -351,8 +365,8 @@ Edicts are the core transfer mechanism. A protocol message can contain zero or m
 A Cenotaph is a Dunes protocol message that is malformed or contains invalid fields. When a cenotaph is encountered:
 
 - All Dune balances in the transaction's inputs are **burned**
-- No new Dunes are etched
-- No mints are processed
+- An etching in it reserves the name, with no supply and no terms, if a valid etch could have claimed it (unlocked, burn paid)
+- A mint in it counts against the Dune's cap and its amount is burned (from block 6,510,000, [§7.1](#71-runes-parity-from-block-6510000))
 
 This is a safety mechanism: rather than attempting to partially apply an ambiguous message, the protocol burns the associated balances. This makes the consequences of errors clear and deterministic.
 
