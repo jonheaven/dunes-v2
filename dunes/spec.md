@@ -210,8 +210,9 @@ for e in sorted_edicts:
 
 **Special values:**
 - `amount = 0`: all remaining of this Dune to `output`
-- `output == n_outputs`: pointer / burn edge case — wallets MUST warn (accidental burn risk)
-- Remaining unallocated after edicts → pointer output if set, else first non-OP_RETURN; **cenotaph burns all**
+- `output == n_outputs`: split the amount evenly across every non-`OP_RETURN` output (`amount = 0` splits the remaining balance; integer division, and what does not divide stays unallocated)
+- `output > n_outputs`: cenotaph (flaw `EdictOutput`)
+- Remaining unallocated after edicts → the default output ([§7](#7-edicts-transfers), `EDICT-003`); **a cenotaph burns all**
 
 ### 3.9 Launch-Curve Mode
 
@@ -317,7 +318,7 @@ A mint transaction includes a `mint` field in the protocol message referencing t
 - `MINT-001`: The referenced Dune MUST have open mint terms.
 - `MINT-002`: The mint MUST occur within the block height range specified by terms (if any).
 - `MINT-003`: The total number of mints MUST NOT exceed the `cap`.
-- `MINT-004`: The minted amount is allocated to the first non-OP_RETURN output, unless overridden by an edict.
+- `MINT-004`: The minted amount joins the transaction's unallocated balance, so edicts can route it; whatever they leave goes to the default output (`EDICT-003`: the pointer, else the first non-`OP_RETURN` output).
 
 ---
 
@@ -336,8 +337,10 @@ Edicts are the core transfer mechanism. A protocol message can contain zero or m
 ### MUST rules
 
 - `EDICT-001`: Edict allocations MUST come from the total Dune balance of all inputs being spent.
-- `EDICT-002`: If the sum of edict allocations for a Dune exceeds the available input balance, all edicts for that Dune in the transaction are invalid.
-- `EDICT-003`: Unallocated Dune balance (input balance minus edict allocations) is sent to the **default output**. If no default output is specified, unallocated balance is burned.
+- `EDICT-002`: Edicts apply in order. An edict whose `amount` exceeds the Dune balance still unallocated is reduced to that balance; it is not invalid, and later edicts for the same Dune receive nothing once the balance is exhausted.
+- `EDICT-003`: Unallocated Dune balance (input balance plus mints and premine, minus edict allocations) goes to the **default output**: the `Pointer` (tag 22) output if it is set and below `n_outputs`, otherwise the **first output that is not an `OP_RETURN`**. It is burned only when that output is an `OP_RETURN` (a pointer may name one on purpose), or when the transaction has no non-`OP_RETURN` output. A pointer at or beyond `n_outputs` is ignored (treated as absent), not a cenotaph.
+- `EDICT-003a`: An edict that names an `OP_RETURN` output burns its amount.
+- `EDICT-003b`: A transaction that spends Dune balances and carries no dunestone moves all of them to its first non-`OP_RETURN` output (burned if there is none). This is what makes a plain wallet send safe.
 - `EDICT-004`: An `amount` of 0 in an edict means "send all remaining balance of this Dune."
 - `EDICT-005`: Edicts referencing the same output index are cumulative.
 
@@ -367,7 +370,7 @@ After processing edicts, each output has a balance assignment. The UTXO created 
 
 ### Burned Balances
 
-Any input Dune balance not assigned to an output via edict or default output is burned (removed from supply permanently).
+Input Dune balance is burned (removed from supply permanently) only when it is sent to an `OP_RETURN` output by an edict or by the pointer, when the transaction has no non-`OP_RETURN` output, or when the dunestone is a cenotaph. Anything else that edicts leave unassigned goes to the default output (`EDICT-003`).
 
 ---
 
@@ -385,7 +388,7 @@ Any input Dune balance not assigned to an output via edict or default output is 
 
 ### Unintentional Burns
 
-Because unallocated balance is burned, users who construct transactions without complete edict coverage will permanently lose tokens. Wallets MUST validate that all input Dune balances are covered by edicts before signing.
+Unassigned balance is not burned: it goes to the default output (`EDICT-003`), which is the first non-`OP_RETURN` output unless a pointer says otherwise. That output is often the person being paid, so a wallet that omits edicts can hand someone every Dune on the inputs. Wallets MUST either cover every input balance with edicts or set the pointer to a change output they control, and MUST warn before an edict or pointer names an `OP_RETURN` output (that burns).
 
 ### Cenotaph Burns
 
@@ -407,7 +410,7 @@ A compliant Dunes indexer MUST:
 - [ ] Enforce unique-name FCFS (and skip uniqueness for launch-curve ÐA etches) plus difficulty / burn-to-etch
 - [ ] Enforce mint terms (cap, height range)
 - [ ] Apply edicts to redirect balances to outputs
-- [ ] Burn unallocated balances (not assign to default unless specified)
+- [ ] Send unallocated balances to the pointer output, else the first non-`OP_RETURN` output; burn only as `EDICT-003` says
 - [ ] Treat malformed messages as cenotaphs and burn all input balances
 - [ ] Handle reorganizations by rolling back UTXO balance state
 
