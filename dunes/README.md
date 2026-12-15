@@ -37,7 +37,7 @@ Creates a new Ðune with name, supply, divisibility, optional open mint.
 
 | Unique etch (`0x02`) | ÐLaunch (`0x03`) |
 | --- | --- |
-| One-of-one FCFS letters + unique DuneId. Short names pay a same-tx DOGE burn. **THE•WHITE•DOGE** is this lane (`6324238:6`) — not a curve. | Display ticker MAY collide. You look up by **ÐA** (`DuneId` / etch txid). No uniqueness burn. |
+| One-of-one FCFS letters + unique DuneId. Short names pay a same-tx DOGE burn. **THE•HAPPY•DOGE** would be this lane — not a curve. | Display ticker MAY collide. You look up by **ÐA** (`DuneId` / etch txid). No uniqueness burn. |
 
 Maximalists get immutable tickers. Pioneers get any ticker from a generic address. Same UTXO asset either way.
 
@@ -66,7 +66,7 @@ Compact tags on version `0x03`. Real inventory UTXOs + treasury co-sign. Graduat
 | [spec.md](spec.md) | Normative Ðunes wire (`0xD0`) |
 | **[V2.md](V2.md)** | Freeze notes — versions, compact curve, dropped stub tags |
 | **[DMT.md](DMT.md)** | Ðunes-native DMT claims (`$BITS`) — no new even tags |
-| [FLAGSHIP_ETCHES.md](FLAGSHIP_ETCHES.md) | Dual flagship etch params (`0xÐ`) |
+| [FLAGSHIP_ETCHES.md](FLAGSHIP_ETCHES.md) | Flagship etch params (`0xÐ`) |
 | [vectors/conformance.json](vectors/conformance.json) | Test vectors |
 | [WHY_GET_THE_D.md](https://github.com/jonheaven/dogenals/blob/main/docs/WHY_GET_THE_D.md) | Public checklist vs wonky / OP_13 |
 

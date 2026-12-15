@@ -252,10 +252,10 @@ Display tickers and display names MAY collide. Canonical identity is the ÐA: th
 
 | Unique etch (`0x02`) | ÐLaunch curve (`0x03`) |
 | --- | --- |
-| Letters are one-of-one FCFS. Lookup by name. DuneId is the unique address of that **named** asset (**THE•WHITE•DOGE** = `6324238:6`). | Letters are display and MAY collide. Lookup by **ÐA** (`DuneId` / etch txid). |
+| Letters are one-of-one FCFS. Lookup by name. DuneId is the unique address of that **named** asset (e.g. **THE•HAPPY•DOGE**). | Letters are display and MAY collide. Lookup by **ÐA** (`DuneId` / etch txid). |
 | Second unique etch of the same letters is invalid | Two launches with the same display name are two assets |
 
-**THE•WHITE•DOGE MUST NOT be treated as a collidable ÐLaunch.** Instant market is unique etch + DXD.
+**A unique-name etch MUST NOT be treated as a collidable ÐLaunch.** Instant market is unique etch + DXD.
 
 Dune names use a base-26 encoding system:
 

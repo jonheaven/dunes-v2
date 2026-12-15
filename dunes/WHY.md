@@ -27,7 +27,7 @@ Classic `p:"dmt"` (an address balance plus `op:"transfer"`) is an old experiment
 
 Original Dunes already does the basic job. It can etch a coin, mint it, and send it. The fair launch and its chart are this ledger. The coin is a normal `"D"` dune with a 100% premine on the vault. Buys and sells are ordinary edicts, so every Dunes wallet agrees on the balances. The curve price rides in odd tags (101–115), which other indexers skip. dogex is the only one that draws the chart. That is the compatible way to add a launch: the extra meaning is invisible, and the coins stay real.
 
-Ðunes v2 (`0xD0`) was the earlier attempt, where the curve was a rule of our own ledger. That is what `THE•WHITE•DOGE` is on. It is not what a new fair launch uses.
+Ðunes v2 (`0xD0`) was the earlier attempt, where the curve was a rule of our own ledger. Some coins are already etched on it. It is not what a new fair launch uses.
 
 Two things still do not fit on `"D"` without two indexers disagreeing about who owns the coins:
 
@@ -36,7 +36,7 @@ Two things still do not fit on `"D"` without two indexers disagreeing about who 
 
 A parser that only knows `"D"` skips `0xD0`. Their balances stay theirs. v2 is not required for fair launches. Keep it only for coins already etched on it, and for a header token whose coinbase credit follows DOGE when the pool writes nothing. That follow rule assigns the coins differently than a normal remainder, so it cannot hide in an odd tag.
 
-`0xD0` is the byte on the coins already etched there, including `THE•WHITE•DOGE` and any old `0x03` curve. A new fair launch does not use it.
+`0xD0` is the byte on the coins already etched there, including any old `0x03` curve. A new fair launch does not use it.
 
 So when someone asks "why didn't you add it to regular Dunes?": regular Dunes stays regular Dunes. dogex indexes it on its own lane. Ðunes v2 does not spend those UTXOs and does not list those balances as its own. Holders of original Dunes do not have to migrate.
 
